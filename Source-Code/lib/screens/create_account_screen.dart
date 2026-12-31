@@ -1,0 +1,170 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../constants/app_constants.dart';
+import '../routes/app_routes.dart';
+import '../widgets/responsive_container.dart';
+import '../widgets/supply_card.dart';
+import '../widgets/supply_share_logo.dart';
+
+/// Responder registration screen reachable from the SupplyShare login page.
+class CreateAccountScreen extends StatefulWidget {
+  const CreateAccountScreen({super.key});
+
+  @override
+  State<CreateAccountScreen> createState() => _CreateAccountScreenState();
+}
+
+class _CreateAccountScreenState extends State<CreateAccountScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _nameCtrl = TextEditingController();
+  final _emailCtrl = TextEditingController();
+  final _passwordCtrl = TextEditingController();
+  String _selectedRole = 'Field Coordinator';
+  bool _obscurePassword = true;
+
+  static const _roles = [
+    'Field Coordinator',
+    'Hub Manager',
+    'Medical Lead',
+    'Volunteer',
+  ];
+
+  @override
+  void dispose() {
+    _nameCtrl.dispose();
+    _emailCtrl.dispose();
+    _passwordCtrl.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    Navigator.of(context).pushReplacementNamed(AppRoutes.home);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Create Responder Account')),
+      body: SafeArea(
+        child: ResponsiveContainer(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(AppConstants.spaceXl),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 460),
+                child: SupplyCard(
+                  padding: const EdgeInsets.all(AppConstants.spaceXl),
+                  child: Form(
+                    key: _formKey,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const Center(child: SupplyShareLogo(size: 64)),
+                        const SizedBox(height: AppConstants.spaceMd),
+                        Text(
+                          'Join SupplyShare',
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.headlineSmall,
+                        ),
+                        const SizedBox(height: AppConstants.spaceXs),
+                        Text(
+                          'Register your field responder profile for coordinated disaster relief.',
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                        const SizedBox(height: AppConstants.spaceXl),
+                        TextFormField(
+                          controller: _nameCtrl,
+                          textInputAction: TextInputAction.next,
+                          decoration: const InputDecoration(
+                            labelText: 'Full Name',
+                            prefixIcon: Icon(Icons.person_outline_rounded),
+                          ),
+                          validator: (value) {
+                            if (value == null || value.trim().length < 2) {
+                              return 'Enter your full name';
+                            }
+                            return null;
+                          },
+                        ),
+                        const SizedBox(height: AppConstants.spaceMd),
+                        DropdownButtonFormField<String>(
+                          initialValue: _selectedRole,
+                          decoration: const InputDecoration(
+                            labelText: 'Operational Role',
+                            prefixIcon: Icon(Icons.badge_outlined),
+                          ),
+                          items: _roles
+                              .map((r) => DropdownMenuItem(value: r, child: Text(r)))
+                              .toList(),
+                          onChanged: (val) {
+                            if (val != null) setState(() => _selectedRole = val);
+                          },
+                        ),
+                        const SizedBox(height: AppConstants.spaceMd),
+                        TextFormField(
+                          controller: _emailCtrl,
+                          keyboardType: TextInputType.emailAddress,
+                          textInputAction: TextInputAction.next,
+                          decoration: const InputDecoration(
+                            labelText: 'Email Address',
+                            prefixIcon: Icon(Icons.mail_outline_rounded),
+                          ),
+                          validator: (value) {
+                            final email = value?.trim() ?? '';
+                            if (email.isEmpty || !email.contains('@')) {
+                              return 'Enter a valid email address';
+                            }
+                            return null;
+                          },
+                        ),
+                        const SizedBox(height: AppConstants.spaceMd),
+                        TextFormField(
+                          controller: _passwordCtrl,
+                          obscureText: _obscurePassword,
+                          decoration: InputDecoration(
+                            labelText: 'Password',
+                            prefixIcon: const Icon(Icons.lock_outline_rounded),
+                            suffixIcon: IconButton(
+                              tooltip: _obscurePassword ? 'Show password' : 'Hide password',
+                              onPressed: () => setState(
+                                () => _obscurePassword = !_obscurePassword,
+                              ),
+                              icon: Icon(
+                                _obscurePassword
+                                    ? Icons.visibility_outlined
+                                    : Icons.visibility_off_outlined,
+                              ),
+                            ),
+                          ),
+                          validator: (value) {
+                            if (value == null || value.length < 6) {
+                              return 'Password must be at least 6 characters';
+                            }
+                            return null;
+                          },
+                        ),
+                        const SizedBox(height: AppConstants.spaceXl),
+                        FilledButton.icon(
+                          onPressed: _submit,
+                          icon: const Icon(Icons.person_add_alt_1_rounded),
+                          label: const Text('Create Account'),
+                        ),
+                        const SizedBox(height: AppConstants.spaceSm),
+                        TextButton(
+                          onPressed: () => Navigator.of(context).pop(),
+                          child: const Text('Already have an account? Sign In'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

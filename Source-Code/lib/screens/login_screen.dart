@@ -2,11 +2,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../constants/app_constants.dart';
 import '../routes/app_routes.dart';
+import '../widgets/disaster_preparedness_illustration.dart';
 import '../widgets/responsive_container.dart';
 import '../widgets/supply_card.dart';
 import '../widgets/supply_share_logo.dart';
 
-/// Responder authentication screen leading into the SupplyShare command shell.
+/// Premium responsive responder login screen for SupplyShare.
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -15,17 +16,14 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
+  final _formKey = GlobalKey<FormState>();
   final _emailCtrl = TextEditingController(text: 'coordinator@supplyshare.org');
   final _passwordCtrl = TextEditingController(text: 'relief2026');
-  String _selectedRole = 'Field Coordinator';
   bool _obscurePassword = true;
+  bool _rememberMe = true;
+  bool _isSubmitting = false;
 
-  static const _roles = [
-    'Field Coordinator',
-    'Hub Manager',
-    'Medical Lead',
-    'Volunteer',
-  ];
+  static final _emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
   @override
   void dispose() {
@@ -34,8 +32,233 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  void _signIn() {
+  Future<void> _handleLogin() async {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    setState(() => _isSubmitting = true);
+    await Future<void>.delayed(const Duration(milliseconds: 220));
+    if (!mounted) return;
+    setState(() => _isSubmitting = false);
     Navigator.of(context).pushReplacementNamed(AppRoutes.home);
+  }
+
+  void _openCreateAccount() {
+    Navigator.of(context).pushNamed(AppRoutes.register);
+  }
+
+  Future<void> _showForgotPasswordDialog() async {
+    final resetCtrl = TextEditingController(text: _emailCtrl.text.trim());
+    final resetFormKey = GlobalKey<FormState>();
+
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Reset Passcode'),
+        content: Form(
+          key: resetFormKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Enter your responder email to receive an offline recovery token.',
+              ),
+              const SizedBox(height: AppConstants.spaceMd),
+              TextFormField(
+                controller: resetCtrl,
+                keyboardType: TextInputType.emailAddress,
+                decoration: const InputDecoration(
+                  labelText: 'Responder Email',
+                  prefixIcon: Icon(Icons.mail_outline_rounded),
+                ),
+                validator: (value) {
+                  final email = value?.trim() ?? '';
+                  if (!_emailRegex.hasMatch(email)) {
+                    return 'Enter a valid email address';
+                  }
+                  return null;
+                },
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () {
+              if (!(resetFormKey.currentState?.validate() ?? false)) return;
+              Navigator.of(dialogContext).pop();
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    'Recovery instructions sent to ${resetCtrl.text.trim()}',
+                  ),
+                ),
+              );
+            },
+            child: const Text('Send Link'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLoginFormCard(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return SupplyCard(
+      padding: const EdgeInsets.all(AppConstants.space2xl),
+      child: Form(
+        key: _formKey,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                const SupplyShareLogo(size: 52),
+                const SizedBox(width: AppConstants.spaceMd),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Welcome Back',
+                        style: Theme.of(context).textTheme.headlineSmall,
+                      ),
+                      Text(
+                        'Sign in to coordinate relief supplies',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppConstants.spaceXl),
+            TextFormField(
+              controller: _emailCtrl,
+              keyboardType: TextInputType.emailAddress,
+              textInputAction: TextInputAction.next,
+              decoration: const InputDecoration(
+                labelText: 'Email Address',
+                hintText: 'responder@supplyshare.org',
+                prefixIcon: Icon(Icons.mail_outline_rounded),
+              ),
+              validator: (value) {
+                final email = value?.trim() ?? '';
+                if (email.isEmpty) {
+                  return 'Email address is required';
+                }
+                if (!_emailRegex.hasMatch(email)) {
+                  return 'Enter a valid email address';
+                }
+                return null;
+              },
+            ),
+            const SizedBox(height: AppConstants.spaceMd),
+            TextFormField(
+              controller: _passwordCtrl,
+              obscureText: _obscurePassword,
+              textInputAction: TextInputAction.done,
+              onFieldSubmitted: (_) => _handleLogin(),
+              decoration: InputDecoration(
+                labelText: 'Password',
+                prefixIcon: const Icon(Icons.lock_outline_rounded),
+                suffixIcon: IconButton(
+                  tooltip: _obscurePassword ? 'Show password' : 'Hide password',
+                  onPressed: () =>
+                      setState(() => _obscurePassword = !_obscurePassword),
+                  icon: Icon(
+                    _obscurePassword
+                        ? Icons.visibility_outlined
+                        : Icons.visibility_off_outlined,
+                  ),
+                ),
+              ),
+              validator: (value) {
+                if (value == null || value.isEmpty) {
+                  return 'Password is required';
+                }
+                if (value.length < 6) {
+                  return 'Password must be at least 6 characters';
+                }
+                return null;
+              },
+            ),
+            const SizedBox(height: AppConstants.spaceSm),
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              runSpacing: 4,
+              children: [
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Checkbox(
+                      value: _rememberMe,
+                      onChanged: (value) =>
+                          setState(() => _rememberMe = value ?? false),
+                    ),
+                    GestureDetector(
+                      onTap: () => setState(() => _rememberMe = !_rememberMe),
+                      child: Text(
+                        'Remember me',
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              fontWeight: FontWeight.w600,
+                              color: colors.onSurface,
+                            ),
+                      ),
+                    ),
+                  ],
+                ),
+                TextButton(
+                  onPressed: _showForgotPasswordDialog,
+                  child: const Text('Forgot Password?'),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppConstants.spaceLg),
+            FilledButton.icon(
+              onPressed: _isSubmitting ? null : _handleLogin,
+              icon: _isSubmitting
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: AppConstants.pureWhite,
+                      ),
+                    )
+                  : const Icon(Icons.login_rounded),
+              label: Text(_isSubmitting ? 'Signing In...' : 'Sign In'),
+            ),
+            const SizedBox(height: AppConstants.spaceSm),
+            OutlinedButton.icon(
+              onPressed: () =>
+                  Navigator.of(context).pushReplacementNamed(AppRoutes.home),
+              icon: const Icon(Icons.offline_bolt_outlined),
+              label: const Text('Continue in Offline Field Mode'),
+            ),
+            const SizedBox(height: AppConstants.spaceMd),
+            Wrap(
+              alignment: WrapAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  'New to SupplyShare?',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                TextButton(
+                  onPressed: _openCreateAccount,
+                  child: const Text('Create Account'),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   @override
@@ -43,100 +266,42 @@ class _LoginScreenState extends State<LoginScreen> {
     return Scaffold(
       body: SafeArea(
         child: ResponsiveContainer(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(AppConstants.spaceXl),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 460),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const Center(child: SupplyShareLogo(size: 76)),
-                    const SizedBox(height: AppConstants.spaceLg),
-                    Text(
-                      'Responder Sign In',
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.headlineMedium,
-                    ),
-                    const SizedBox(height: AppConstants.spaceXs),
-                    Text(
-                      'Access ${AppConstants.appName} dispatch, inventory, and shelter coordination.',
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                    const SizedBox(height: AppConstants.space2xl),
-                    SupplyCard(
-                      padding: const EdgeInsets.all(AppConstants.spaceXl),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          DropdownButtonFormField<String>(
-                            initialValue: _selectedRole,
-                            decoration: const InputDecoration(
-                              labelText: 'Operational Role',
-                              prefixIcon: Icon(Icons.badge_outlined),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final isWide = constraints.maxWidth >= AppConstants.tabletBreakpoint;
+
+              return Center(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(AppConstants.spaceXl),
+                  child: isWide
+                      ? Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            const Expanded(
+                              flex: 5,
+                              child: DisasterPreparednessIllustration(),
                             ),
-                            items: _roles
-                                .map(
-                                  (role) => DropdownMenuItem(
-                                    value: role,
-                                    child: Text(role),
-                                  ),
-                                )
-                                .toList(),
-                            onChanged: (value) {
-                              if (value != null) {
-                                setState(() => _selectedRole = value);
-                              }
-                            },
-                          ),
-                          const SizedBox(height: AppConstants.spaceMd),
-                          TextField(
-                            controller: _emailCtrl,
-                            keyboardType: TextInputType.emailAddress,
-                            decoration: const InputDecoration(
-                              labelText: 'Responder Email or ID',
-                              prefixIcon: Icon(Icons.mail_outline_rounded),
+                            const SizedBox(width: AppConstants.space2xl),
+                            Expanded(
+                              flex: 6,
+                              child: _buildLoginFormCard(context),
                             ),
+                          ],
+                        )
+                      : ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 460),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              const DisasterPreparednessIllustration(compact: true),
+                              const SizedBox(height: AppConstants.spaceLg),
+                              _buildLoginFormCard(context),
+                            ],
                           ),
-                          const SizedBox(height: AppConstants.spaceMd),
-                          TextField(
-                            controller: _passwordCtrl,
-                            obscureText: _obscurePassword,
-                            decoration: InputDecoration(
-                              labelText: 'Access Passcode',
-                              prefixIcon: const Icon(Icons.lock_outline_rounded),
-                              suffixIcon: IconButton(
-                                onPressed: () => setState(
-                                  () => _obscurePassword = !_obscurePassword,
-                                ),
-                                icon: Icon(
-                                  _obscurePassword
-                                      ? Icons.visibility_outlined
-                                      : Icons.visibility_off_outlined,
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: AppConstants.spaceXl),
-                          FilledButton.icon(
-                            onPressed: _signIn,
-                            icon: const Icon(Icons.login_rounded),
-                            label: const Text('Enter Command Center'),
-                          ),
-                          const SizedBox(height: AppConstants.spaceSm),
-                          OutlinedButton.icon(
-                            onPressed: _signIn,
-                            icon: const Icon(Icons.offline_bolt_outlined),
-                            label: const Text('Continue in Offline Field Mode'),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+                        ),
                 ),
-              ),
-            ),
+              );
+            },
           ),
         ),
       ),
