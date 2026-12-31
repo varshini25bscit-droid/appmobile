@@ -5,6 +5,8 @@ import '../constants/domain_enums.dart';
 import '../providers/auth_provider.dart';
 import '../providers/supply_share_provider.dart';
 import '../routes/app_routes.dart';
+import '../screens/hubs_guide_screen.dart';
+import '../screens/requests_screen.dart';
 import '../utils/formatters.dart';
 import '../widgets/metric_card.dart';
 import '../widgets/relief_request_card.dart';
@@ -188,7 +190,11 @@ class SupplyDashboardScreen extends StatelessWidget {
                     runSpacing: AppConstants.spaceSm,
                     children: [
                       FilledButton.icon(
-                        onPressed: () => onNavigateTab(2),
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const RequestsScreen(),
+                          ),
+                        ),
                         style: FilledButton.styleFrom(
                           backgroundColor: AppConstants.pureWhite,
                           foregroundColor: AppConstants.navyPrimary,
@@ -197,7 +203,7 @@ class SupplyDashboardScreen extends StatelessWidget {
                         label: const Text('Review Requests'),
                       ),
                       OutlinedButton.icon(
-                        onPressed: () => onNavigateTab(1),
+                        onPressed: () => onNavigateTab(2),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: AppConstants.pureWhite,
                           side: const BorderSide(color: Colors.white54),
@@ -290,25 +296,29 @@ class SupplyDashboardScreen extends StatelessWidget {
                       icon: Icons.add_box_rounded,
                       label: 'Share Stock',
                       color: AppConstants.skyBlue,
-                      onTap: () => onNavigateTab(1),
-                    ),
-                    _QuickActionTile(
-                      icon: Icons.add_alert_rounded,
-                      label: 'Log Request',
-                      color: AppConstants.statusWarning,
                       onTap: () => onNavigateTab(2),
                     ),
                     _QuickActionTile(
-                      icon: Icons.hub_rounded,
-                      label: 'View Hubs',
+                      icon: Icons.analytics_rounded,
+                      label: 'Assessment',
+                      color: AppConstants.statusWarning,
+                      onTap: () => onNavigateTab(1),
+                    ),
+                    _QuickActionTile(
+                      icon: Icons.checklist_rounded,
+                      label: 'Checklist',
                       color: AppConstants.navyMuted,
                       onTap: () => onNavigateTab(3),
                     ),
                     _QuickActionTile(
-                      icon: Icons.fact_check_rounded,
-                      label: 'Protocols',
+                      icon: Icons.hub_rounded,
+                      label: 'View Hubs',
                       color: AppConstants.statusSuccess,
-                      onTap: () => onNavigateTab(3),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const HubsGuideScreen(),
+                        ),
+                      ),
                     ),
                   ],
                 );

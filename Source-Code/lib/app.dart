@@ -4,13 +4,14 @@ import 'constants/app_constants.dart';
 import 'providers/auth_provider.dart';
 import 'providers/supply_share_provider.dart';
 import 'routes/app_routes.dart';
+import 'screens/assessment_screen.dart';
 import 'screens/calculator_screen.dart';
+import 'screens/checklist_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/guide_screen.dart';
 import 'screens/history_screen.dart';
-import 'screens/hubs_guide_screen.dart';
 import 'screens/inventory_screen.dart';
-import 'screens/requests_screen.dart';
+import 'screens/profile_screen.dart';
 import 'screens/supply_dashboard_screen.dart';
 import 'services/local_auth_service.dart';
 import 'services/local_storage_service.dart';
@@ -103,38 +104,61 @@ class _SupplyHomeShellState extends State<_SupplyHomeShell> {
   Widget build(BuildContext context) {
     final destinations = <Widget>[
       SupplyDashboardScreen(
+        key: const ValueKey('tab-home'),
         onNavigateTab: (index) => setState(() => _selectedIndex = index),
       ),
-      const InventoryScreen(),
-      const RequestsScreen(),
-      const HubsGuideScreen(),
+      const AssessmentScreen(key: ValueKey('tab-assessment')),
+      const InventoryScreen(key: ValueKey('tab-resources')),
+      const ChecklistScreen(key: ValueKey('tab-checklist')),
+      const ProfileScreen(key: ValueKey('tab-profile')),
     ];
 
     return Scaffold(
-      body: IndexedStack(index: _selectedIndex, children: destinations),
+      body: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 240),
+        switchInCurve: Curves.easeOutCubic,
+        switchOutCurve: Curves.easeInCubic,
+        transitionBuilder: (child, animation) => FadeTransition(
+          opacity: animation,
+          child: SlideTransition(
+            position: Tween<Offset>(
+              begin: const Offset(0.02, 0),
+              end: Offset.zero,
+            ).animate(animation),
+            child: child,
+          ),
+        ),
+        child: destinations[_selectedIndex],
+      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         onDestinationSelected: (index) => setState(() => _selectedIndex = index),
         destinations: const [
           NavigationDestination(
-            icon: Icon(Icons.dashboard_outlined),
-            selectedIcon: Icon(Icons.dashboard),
-            label: 'Overview',
+            icon: Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home_rounded),
+            label: 'Home',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.analytics_outlined),
+            selectedIcon: Icon(Icons.analytics_rounded),
+            label: 'Assessment',
           ),
           NavigationDestination(
             icon: Icon(Icons.inventory_2_outlined),
-            selectedIcon: Icon(Icons.inventory_2),
-            label: 'Inventory',
+            selectedIcon: Icon(Icons.inventory_2_rounded),
+            label: 'Resources',
           ),
           NavigationDestination(
-            icon: Icon(Icons.sos_outlined),
-            selectedIcon: Icon(Icons.sos),
-            label: 'Requests',
+            icon: Icon(Icons.checklist_outlined),
+            selectedIcon: Icon(Icons.checklist_rounded),
+            label: 'Checklist',
           ),
           NavigationDestination(
-            icon: Icon(Icons.hub_outlined),
-            selectedIcon: Icon(Icons.hub),
-            label: 'Hubs',
+            icon: Icon(Icons.person_outline_rounded),
+            selectedIcon: Icon(Icons.person_rounded),
+            label: 'Profile',
           ),
         ],
       ),

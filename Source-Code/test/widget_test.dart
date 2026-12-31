@@ -150,9 +150,26 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Preparedness Progress'), findsOneWidget);
+    expect(find.text('Home'), findsOneWidget);
+    expect(find.text('Assessment'), findsOneWidget);
+    expect(find.text('Resources'), findsOneWidget);
+    expect(find.text('Checklist'), findsOneWidget);
+    expect(find.text('Profile'), findsOneWidget);
 
-    await tester.tap(find.text('Inventory'));
+    await tester.tap(find.text('Assessment'));
+    await tester.pumpAndSettle();
+    expect(find.text('Readiness Assessment'), findsOneWidget);
+
+    await tester.tap(find.text('Resources'));
     await tester.pumpAndSettle();
     expect(find.text('Relief Inventory'), findsOneWidget);
+
+    await tester.tap(find.text('Checklist'));
+    await tester.pumpAndSettle();
+    expect(find.text('Preparedness Checklist'), findsOneWidget);
+
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    expect(find.text('Responder Profile'), findsOneWidget);
   });
 }
