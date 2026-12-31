@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../constants/app_constants.dart';
 import '../constants/domain_enums.dart';
 import '../providers/supply_share_provider.dart';
+import '../widgets/responsive_container.dart';
 import '../widgets/supply_item_card.dart';
 
 /// Relief inventory screen with category filters, search, and stock adjustments.
@@ -17,77 +19,88 @@ class InventoryScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Relief Inventory'),
         actions: [
-          IconButton(
-            tooltip: 'Add supply item',
-            onPressed: () => _showAddSupplyDialog(context, provider),
-            icon: const Icon(Icons.add_circle_outline),
+          Padding(
+            padding: const EdgeInsets.only(right: AppConstants.spaceSm),
+            child: IconButton.filledTonal(
+              tooltip: 'Add supply item',
+              onPressed: () => _showAddSupplyDialog(context, provider),
+              icon: const Icon(Icons.add_rounded),
+            ),
           ),
         ],
       ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-            child: TextField(
-              decoration: InputDecoration(
-                hintText: 'Search supplies or hub...',
-                prefixIcon: const Icon(Icons.search),
-                filled: true,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: BorderSide.none,
-                ),
+      body: ResponsiveContainer(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppConstants.spaceLg,
+                AppConstants.spaceXs,
+                AppConstants.spaceLg,
+                AppConstants.spaceSm,
               ),
-              onChanged: provider.setSearchQuery,
-            ),
-          ),
-          SizedBox(
-            height: 44,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: FilterChip(
-                    label: const Text('All'),
-                    selected: provider.selectedCategory == null,
-                    onSelected: (_) => provider.setCategoryFilter(null),
-                  ),
+              child: TextField(
+                decoration: const InputDecoration(
+                  hintText: 'Search supplies or hub...',
+                  prefixIcon: Icon(Icons.search_rounded),
                 ),
-                for (final category in SupplyCategory.values)
+                onChanged: provider.setSearchQuery,
+              ),
+            ),
+            SizedBox(
+              height: 46,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: AppConstants.spaceLg),
+                children: [
                   Padding(
-                    padding: const EdgeInsets.only(right: 8),
+                    padding: const EdgeInsets.only(right: AppConstants.spaceSm),
                     child: FilterChip(
-                      label: Text(category.label),
-                      selected: provider.selectedCategory == category,
-                      onSelected: (_) => provider.setCategoryFilter(
-                        provider.selectedCategory == category ? null : category,
-                      ),
+                      label: const Text('All'),
+                      selected: provider.selectedCategory == null,
+                      onSelected: (_) => provider.setCategoryFilter(null),
                     ),
                   ),
-              ],
+                  for (final category in SupplyCategory.values)
+                    Padding(
+                      padding: const EdgeInsets.only(right: AppConstants.spaceSm),
+                      child: FilterChip(
+                        label: Text(category.label),
+                        selected: provider.selectedCategory == category,
+                        onSelected: (_) => provider.setCategoryFilter(
+                          provider.selectedCategory == category ? null : category,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(height: 8),
-          Expanded(
-            child: items.isEmpty
-                ? const Center(child: Text('No matching supplies found.'))
-                : ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-                    itemCount: items.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 10),
-                    itemBuilder: (context, index) {
-                      final item = items[index];
-                      return SupplyItemCard(
-                        item: item,
-                        onAdjust: (delta) =>
-                            provider.adjustSupplyQuantity(item.id, delta),
-                      );
-                    },
-                  ),
-          ),
-        ],
+            const SizedBox(height: AppConstants.spaceSm),
+            Expanded(
+              child: items.isEmpty
+                  ? const Center(child: Text('No matching supplies found.'))
+                  : ListView.separated(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppConstants.spaceLg,
+                        AppConstants.spaceXs,
+                        AppConstants.spaceLg,
+                        AppConstants.space2xl,
+                      ),
+                      itemCount: items.length,
+                      separatorBuilder: (_, _) =>
+                          const SizedBox(height: AppConstants.spaceMd),
+                      itemBuilder: (context, index) {
+                        final item = items[index];
+                        return SupplyItemCard(
+                          item: item,
+                          onAdjust: (delta) =>
+                              provider.adjustSupplyQuantity(item.id, delta),
+                        );
+                      },
+                    ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -115,7 +128,7 @@ class InventoryScreen extends StatelessWidget {
                   controller: nameCtrl,
                   decoration: const InputDecoration(labelText: 'Item name'),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppConstants.spaceSm),
                 DropdownButtonFormField<SupplyCategory>(
                   initialValue: selectedCategory,
                   decoration: const InputDecoration(labelText: 'Category'),
@@ -126,18 +139,18 @@ class InventoryScreen extends StatelessWidget {
                     if (val != null) setState(() => selectedCategory = val);
                   },
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppConstants.spaceSm),
                 TextField(
                   controller: qtyCtrl,
                   keyboardType: TextInputType.number,
                   decoration: const InputDecoration(labelText: 'Initial quantity'),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppConstants.spaceSm),
                 TextField(
                   controller: unitCtrl,
                   decoration: const InputDecoration(labelText: 'Unit (e.g. kits, cans)'),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppConstants.spaceSm),
                 TextField(
                   controller: hubCtrl,
                   decoration: const InputDecoration(labelText: 'Distribution hub'),

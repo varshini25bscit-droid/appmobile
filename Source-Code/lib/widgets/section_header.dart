@@ -1,0 +1,38 @@
+import 'package:material_ui/material_ui.dart';
+
+/// Consistent section header with optional trailing action button.
+class SectionHeader extends StatelessWidget {
+  const SectionHeader({
+    super.key,
+    required this.title,
+    this.actionLabel,
+    this.onAction,
+  });
+
+  final String title;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            title,
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+          ),
+        ),
+        if (actionLabel != null && onAction != null)
+          TextButton.icon(
+            onPressed: onAction,
+            icon: const Icon(Icons.arrow_forward_rounded, size: 16),
+            iconAlignment: IconAlignment.end,
+            label: Text(actionLabel!),
+          ),
+      ],
+    );
+  }
+}

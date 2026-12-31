@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../constants/app_constants.dart';
 import '../models/supply_item.dart';
 import '../utils/formatters.dart';
 import 'status_badge.dart';
+import 'supply_card.dart';
 
 /// Displays an inventory supply item with stock progress and quick +/- controls.
 class SupplyItemCard extends StatelessWidget {
@@ -19,87 +21,89 @@ class SupplyItemCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final stockColor = item.isOutOfStock
-        ? colors.error
+        ? AppConstants.statusDanger
         : item.isLowStock
-            ? const Color(0xFFD97706)
-            : const Color(0xFF15803D);
+            ? AppConstants.statusWarning
+            : AppConstants.statusSuccess;
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                CircleAvatar(
-                  backgroundColor: colors.primaryContainer,
-                  foregroundColor: colors.onPrimaryContainer,
-                  child: Icon(SupplyFormatters.categoryIcon(item.category), size: 20),
+    return SupplyCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: AppConstants.skyBlue.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(AppConstants.radiusSm),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        item.name,
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
-                      ),
-                      Text(
-                        '${item.hubName} • ${item.category.label}',
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: colors.onSurfaceVariant,
-                            ),
-                      ),
-                    ],
-                  ),
+                child: Icon(
+                  SupplyFormatters.categoryIcon(item.category),
+                  size: 22,
+                  color: colors.primary,
                 ),
-                if (item.isLowStock)
-                  StatusBadge(
-                    label: item.isOutOfStock ? 'Out' : 'Low Stock',
-                    color: stockColor,
-                  ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(999),
-              child: LinearProgressIndicator(
-                value: item.stockRatio,
-                minHeight: 7,
-                backgroundColor: colors.surfaceContainerHighest,
-                color: stockColor,
               ),
+              const SizedBox(width: AppConstants.spaceMd),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      item.name,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '${item.hubName} • ${item.category.label}',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
+                ),
+              ),
+              if (item.isLowStock)
+                StatusBadge(
+                  label: item.isOutOfStock ? 'Out' : 'Low Stock',
+                  color: stockColor,
+                  icon: Icons.warning_amber_rounded,
+                ),
+            ],
+          ),
+          const SizedBox(height: AppConstants.spaceMd),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(999),
+            child: LinearProgressIndicator(
+              value: item.stockRatio,
+              minHeight: 8,
+              backgroundColor: colors.primaryContainer.withValues(alpha: 0.5),
+              color: stockColor,
             ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    '${item.quantity} ${item.unit}  (min ${item.minThreshold})',
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                  ),
+          ),
+          const SizedBox(height: AppConstants.spaceMd),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  '${item.quantity} ${item.unit}  (min ${item.minThreshold})',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
                 ),
-                IconButton.outlined(
-                  tooltip: 'Dispatch 10',
-                  onPressed: item.quantity > 0 ? () => onAdjust(-10) : null,
-                  icon: const Icon(Icons.remove, size: 18),
-                ),
-                const SizedBox(width: 8),
-                IconButton.filledTonal(
-                  tooltip: 'Restock 10',
-                  onPressed: () => onAdjust(10),
-                  icon: const Icon(Icons.add, size: 18),
-                ),
-              ],
-            ),
-          ],
-        ),
+              ),
+              IconButton.outlined(
+                tooltip: 'Dispatch 10',
+                onPressed: item.quantity > 0 ? () => onAdjust(-10) : null,
+                icon: const Icon(Icons.remove_rounded, size: 18),
+              ),
+              const SizedBox(width: AppConstants.spaceSm),
+              IconButton.filledTonal(
+                tooltip: 'Restock 10',
+                onPressed: () => onAdjust(10),
+                icon: const Icon(Icons.add_rounded, size: 18),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../constants/app_constants.dart';
 import '../constants/domain_enums.dart';
 import '../providers/supply_share_provider.dart';
 import '../widgets/relief_request_card.dart';
+import '../widgets/responsive_container.dart';
 
 /// Field requests screen for triaging, dispatching, and logging emergency needs.
 class RequestsScreen extends StatelessWidget {
@@ -17,62 +19,73 @@ class RequestsScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Field Requests'),
         actions: [
-          IconButton(
-            tooltip: 'New relief request',
-            onPressed: () => _showNewRequestDialog(context, provider),
-            icon: const Icon(Icons.add_alert_outlined),
+          Padding(
+            padding: const EdgeInsets.only(right: AppConstants.spaceSm),
+            child: IconButton.filledTonal(
+              tooltip: 'New relief request',
+              onPressed: () => _showNewRequestDialog(context, provider),
+              icon: const Icon(Icons.add_alert_rounded),
+            ),
           ),
         ],
       ),
-      body: Column(
-        children: [
-          SizedBox(
-            height: 44,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: FilterChip(
-                    label: const Text('All Urgencies'),
-                    selected: provider.selectedUrgency == null,
-                    onSelected: (_) => provider.setUrgencyFilter(null),
-                  ),
-                ),
-                for (final urgency in UrgencyLevel.values)
+      body: ResponsiveContainer(
+        child: Column(
+          children: [
+            SizedBox(
+              height: 46,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: AppConstants.spaceLg),
+                children: [
                   Padding(
-                    padding: const EdgeInsets.only(right: 8),
+                    padding: const EdgeInsets.only(right: AppConstants.spaceSm),
                     child: FilterChip(
-                      label: Text(urgency.label),
-                      selected: provider.selectedUrgency == urgency,
-                      onSelected: (_) => provider.setUrgencyFilter(
-                        provider.selectedUrgency == urgency ? null : urgency,
-                      ),
+                      label: const Text('All Urgencies'),
+                      selected: provider.selectedUrgency == null,
+                      onSelected: (_) => provider.setUrgencyFilter(null),
                     ),
                   ),
-              ],
+                  for (final urgency in UrgencyLevel.values)
+                    Padding(
+                      padding: const EdgeInsets.only(right: AppConstants.spaceSm),
+                      child: FilterChip(
+                        label: Text(urgency.label),
+                        selected: provider.selectedUrgency == urgency,
+                        onSelected: (_) => provider.setUrgencyFilter(
+                          provider.selectedUrgency == urgency ? null : urgency,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(height: 8),
-          Expanded(
-            child: requests.isEmpty
-                ? const Center(child: Text('No requests match this filter.'))
-                : ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-                    itemCount: requests.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 10),
-                    itemBuilder: (context, index) {
-                      final req = requests[index];
-                      return ReliefRequestCard(
-                        request: req,
-                        onAdvanceStatus: () =>
-                            provider.advanceRequestStatus(req.id),
-                      );
-                    },
-                  ),
-          ),
-        ],
+            const SizedBox(height: AppConstants.spaceSm),
+            Expanded(
+              child: requests.isEmpty
+                  ? const Center(child: Text('No requests match this filter.'))
+                  : ListView.separated(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppConstants.spaceLg,
+                        AppConstants.spaceXs,
+                        AppConstants.spaceLg,
+                        AppConstants.space2xl,
+                      ),
+                      itemCount: requests.length,
+                      separatorBuilder: (_, _) =>
+                          const SizedBox(height: AppConstants.spaceMd),
+                      itemBuilder: (context, index) {
+                        final req = requests[index];
+                        return ReliefRequestCard(
+                          request: req,
+                          onAdvanceStatus: () =>
+                              provider.advanceRequestStatus(req.id),
+                        );
+                      },
+                    ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -102,12 +115,12 @@ class RequestsScreen extends StatelessWidget {
                   controller: titleCtrl,
                   decoration: const InputDecoration(labelText: 'Needed supplies'),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppConstants.spaceSm),
                 TextField(
                   controller: locationCtrl,
                   decoration: const InputDecoration(labelText: 'Shelter / Sector'),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppConstants.spaceSm),
                 DropdownButtonFormField<SupplyCategory>(
                   initialValue: selectedCategory,
                   decoration: const InputDecoration(labelText: 'Category'),
@@ -118,7 +131,7 @@ class RequestsScreen extends StatelessWidget {
                     if (val != null) setState(() => selectedCategory = val);
                   },
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppConstants.spaceSm),
                 DropdownButtonFormField<UrgencyLevel>(
                   initialValue: selectedUrgency,
                   decoration: const InputDecoration(labelText: 'Urgency'),
@@ -129,18 +142,18 @@ class RequestsScreen extends StatelessWidget {
                     if (val != null) setState(() => selectedUrgency = val);
                   },
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppConstants.spaceSm),
                 TextField(
                   controller: qtyCtrl,
                   keyboardType: TextInputType.number,
                   decoration: const InputDecoration(labelText: 'Quantity needed'),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppConstants.spaceSm),
                 TextField(
                   controller: unitCtrl,
                   decoration: const InputDecoration(labelText: 'Unit'),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppConstants.spaceSm),
                 TextField(
                   controller: requesterCtrl,
                   decoration: const InputDecoration(labelText: 'Requester name'),

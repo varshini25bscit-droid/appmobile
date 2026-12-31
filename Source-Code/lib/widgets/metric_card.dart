@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../constants/app_constants.dart';
+import 'supply_card.dart';
+
 /// Compact KPI summary card for the SupplyShare command dashboard.
 class MetricCard extends StatelessWidget {
   const MetricCard({
@@ -20,26 +23,37 @@ class MetricCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final effectiveAccent = accentColor ?? colors.primary;
+    final effectiveAccent = accentColor ?? AppConstants.skyBlue;
 
-    return Card(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(18),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return SupplyCard(
+      padding: const EdgeInsets.all(AppConstants.spaceLg),
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Container(
-                padding: const EdgeInsets.all(8),
+                padding: const EdgeInsets.all(9),
                 decoration: BoxDecoration(
-                  color: effectiveAccent.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(10),
+                  color: effectiveAccent.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(AppConstants.radiusSm),
                 ),
                 child: Icon(icon, size: 20, color: effectiveAccent),
               ),
-              const SizedBox(height: 12),
+              Icon(
+                Icons.north_east_rounded,
+                size: 16,
+                color: colors.onSurfaceVariant.withValues(alpha: 0.6),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppConstants.spaceMd),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
               Text(
                 value,
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
@@ -52,12 +66,12 @@ class MetricCard extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: colors.onSurfaceVariant,
+                      fontWeight: FontWeight.w600,
                     ),
               ),
             ],
           ),
-        ),
+        ],
       ),
     );
   }
