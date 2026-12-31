@@ -172,4 +172,40 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Responder Profile'), findsOneWidget);
   });
+
+  testWidgets('Disaster category section displays all 6 categories and updates preparedness info', (tester) async {
+    final storage = LocalStorageService.inMemory();
+    final provider = SupplyShareProvider(SupplyRepository(storage));
+    final authProvider = AuthProvider(LocalAuthService(storage));
+    await authProvider.continueOfflineMode();
+
+    await tester.pumpWidget(
+      SupplyShareApp(
+        provider: provider,
+        authProvider: authProvider,
+        skipSplash: true,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('Disaster Categories'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Disaster Categories'), findsOneWidget);
+    expect(find.text('Floods'), findsOneWidget);
+    expect(find.text('Cyclones'), findsOneWidget);
+    expect(find.text('Earthquakes'), findsOneWidget);
+    expect(find.text('Fire'), findsOneWidget);
+    expect(find.text('Storms'), findsOneWidget);
+    expect(find.text('Other Emergencies'), findsOneWidget);
+    expect(find.text('Floods Preparedness'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Cyclones'));
+    await tester.tap(find.text('Cyclones'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Cyclones Preparedness'), findsOneWidget);
+  });
 }

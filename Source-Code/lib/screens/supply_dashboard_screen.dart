@@ -8,6 +8,7 @@ import '../routes/app_routes.dart';
 import '../screens/hubs_guide_screen.dart';
 import '../screens/requests_screen.dart';
 import '../utils/formatters.dart';
+import '../widgets/disaster_category_section.dart';
 import '../widgets/metric_card.dart';
 import '../widgets/relief_request_card.dart';
 import '../widgets/responsive_container.dart';
@@ -326,7 +327,16 @@ class SupplyDashboardScreen extends StatelessWidget {
             ),
             const SizedBox(height: AppConstants.spaceXl),
 
-            // 5. Resource-Sharing Summary
+            // 5. Disaster Categories & Preparedness Guidance
+            const SectionHeader(title: 'Disaster Categories'),
+            const SizedBox(height: AppConstants.spaceSm),
+            DisasterCategorySection(
+              onOpenChecklist: () => onNavigateTab(3),
+              onOpenResources: () => onNavigateTab(2),
+            ),
+            const SizedBox(height: AppConstants.spaceXl),
+
+            // 6. Resource-Sharing Summary
             const SectionHeader(title: 'Resource-Sharing Summary'),
             const SizedBox(height: AppConstants.spaceSm),
             LayoutBuilder(
