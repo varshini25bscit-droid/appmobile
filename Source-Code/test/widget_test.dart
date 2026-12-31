@@ -208,4 +208,57 @@ void main() {
 
     expect(find.text('Cyclones Preparedness'), findsOneWidget);
   });
+
+  testWidgets('Structured 7-domain assessment supports answer selection and submission', (tester) async {
+    final storage = LocalStorageService.inMemory();
+    final provider = SupplyShareProvider(SupplyRepository(storage));
+    final authProvider = AuthProvider(LocalAuthService(storage));
+    await authProvider.continueOfflineMode();
+
+    await tester.pumpWidget(
+      SupplyShareApp(
+        provider: provider,
+        authProvider: authProvider,
+        skipSplash: true,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Assessment'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('1. Emergency Supplies'), findsOneWidget);
+    expect(find.text('2. Drinking Water'), findsOneWidget);
+
+    // Select first option for all 7 questions
+    final answerLabels = [
+      'Complete Kit',
+      '72+ Hours',
+      '3+ Days Stock',
+      'Fully Stocked',
+      'Backup Ready',
+      'Plan Verified',
+      'Saved & Printed',
+    ];
+    for (final label in answerLabels) {
+      await tester.scrollUntilVisible(
+        find.text(label),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+    }
+
+    await tester.scrollUntilVisible(
+      find.text('Submit Assessment'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Submit Assessment'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('100% Readiness'), findsOneWidget);
+    expect(find.text('High Emergency Readiness'), findsOneWidget);
+  });
 }
