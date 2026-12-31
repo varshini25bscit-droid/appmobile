@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../constants/app_constants.dart';
+import '../providers/auth_provider.dart';
 import '../routes/app_routes.dart';
 import '../widgets/disaster_preparedness_illustration.dart';
 import '../widgets/responsive_container.dart';
@@ -22,6 +23,7 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _obscurePassword = true;
   bool _rememberMe = true;
   bool _isSubmitting = false;
+  String? _authError;
 
   static final _emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
@@ -34,10 +36,30 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Future<void> _handleLogin() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
-    setState(() => _isSubmitting = true);
-    await Future<void>.delayed(const Duration(milliseconds: 220));
+    setState(() {
+      _isSubmitting = true;
+      _authError = null;
+    });
+
+    final result = await AuthScope.of(context).signIn(
+      email: _emailCtrl.text,
+      password: _passwordCtrl.text,
+      rememberMe: _rememberMe,
+    );
     if (!mounted) return;
+
     setState(() => _isSubmitting = false);
+    if (!result.success) {
+      setState(() => _authError = result.errorMessage);
+      return;
+    }
+
+    Navigator.of(context).pushReplacementNamed(AppRoutes.home);
+  }
+
+  Future<void> _handleOfflineMode() async {
+    await AuthScope.of(context).continueOfflineMode();
+    if (!mounted) return;
     Navigator.of(context).pushReplacementNamed(AppRoutes.home);
   }
 
@@ -219,6 +241,32 @@ class _LoginScreenState extends State<LoginScreen> {
               ],
             ),
             const SizedBox(height: AppConstants.spaceLg),
+            if (_authError != null) ...[
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: colors.error.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(AppConstants.radiusSm),
+                  border: Border.all(color: colors.error.withValues(alpha: 0.35)),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.error_outline_rounded, size: 18, color: colors.error),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        _authError!,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: colors.error,
+                              fontWeight: FontWeight.w600,
+                            ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppConstants.spaceMd),
+            ],
             FilledButton.icon(
               onPressed: _isSubmitting ? null : _handleLogin,
               icon: _isSubmitting
@@ -235,8 +283,7 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
             const SizedBox(height: AppConstants.spaceSm),
             OutlinedButton.icon(
-              onPressed: () =>
-                  Navigator.of(context).pushReplacementNamed(AppRoutes.home),
+              onPressed: _handleOfflineMode,
               icon: const Icon(Icons.offline_bolt_outlined),
               label: const Text('Continue in Offline Field Mode'),
             ),

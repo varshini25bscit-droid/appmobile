@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'constants/app_constants.dart';
+import 'providers/auth_provider.dart';
 import 'providers/supply_share_provider.dart';
 import 'routes/app_routes.dart';
 import 'screens/calculator_screen.dart';
@@ -11,6 +12,7 @@ import 'screens/hubs_guide_screen.dart';
 import 'screens/inventory_screen.dart';
 import 'screens/requests_screen.dart';
 import 'screens/supply_dashboard_screen.dart';
+import 'services/local_auth_service.dart';
 import 'services/local_storage_service.dart';
 import 'services/supply_repository.dart';
 import 'theme/app_theme.dart';
@@ -21,10 +23,12 @@ class SupplyShareApp extends StatefulWidget {
   const SupplyShareApp({
     super.key,
     this.provider,
+    this.authProvider,
     this.skipSplash = false,
   });
 
   final SupplyShareProvider? provider;
+  final AuthProvider? authProvider;
   final bool skipSplash;
 
   @override
@@ -33,15 +37,21 @@ class SupplyShareApp extends StatefulWidget {
 
 class _SupplyShareAppState extends State<SupplyShareApp> {
   late final SupplyShareProvider _provider;
+  late final AuthProvider _authProvider;
   late final bool _ownsProvider;
+  late final bool _ownsAuthProvider;
   final ThemeMode _themeMode = ThemeMode.system;
 
   @override
   void initState() {
     super.initState();
+    final fallbackStorage = LocalStorageService.inMemory();
     _ownsProvider = widget.provider == null;
+    _ownsAuthProvider = widget.authProvider == null;
     _provider = widget.provider ??
-        SupplyShareProvider(SupplyRepository(LocalStorageService.inMemory()));
+        SupplyShareProvider(SupplyRepository(fallbackStorage));
+    _authProvider = widget.authProvider ??
+        AuthProvider(LocalAuthService(fallbackStorage));
   }
 
   @override
@@ -49,23 +59,30 @@ class _SupplyShareAppState extends State<SupplyShareApp> {
     if (_ownsProvider) {
       _provider.dispose();
     }
+    if (_ownsAuthProvider) {
+      _authProvider.dispose();
+    }
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return SupplyShareScope(
-      provider: _provider,
-      child: MaterialApp(
-        title: AppConstants.appName,
-        debugShowCheckedModeBanner: false,
-        theme: SupplyShareTheme.light,
-        darkTheme: SupplyShareTheme.dark,
-        themeMode: _themeMode,
-        initialRoute: widget.skipSplash ? AppRoutes.home : AppRoutes.splash,
-        onGenerateRoute: (settings) => AppRoutes.onGenerateRoute(
-          settings,
-          const _SupplyHomeShell(),
+    return AuthScope(
+      provider: _authProvider,
+      child: SupplyShareScope(
+        provider: _provider,
+        child: MaterialApp(
+          title: AppConstants.appName,
+          debugShowCheckedModeBanner: false,
+          theme: SupplyShareTheme.light,
+          darkTheme: SupplyShareTheme.dark,
+          themeMode: _themeMode,
+          initialRoute: widget.skipSplash ? AppRoutes.home : AppRoutes.splash,
+          onGenerateRoute: (settings) => AppRoutes.onGenerateRoute(
+            settings,
+            const _SupplyHomeShell(),
+            isAuthenticated: _authProvider.isAuthenticated,
+          ),
         ),
       ),
     );

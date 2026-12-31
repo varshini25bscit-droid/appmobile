@@ -4,7 +4,7 @@ import '../screens/create_account_screen.dart';
 import '../screens/login_screen.dart';
 import '../screens/splash_screen.dart';
 
-/// Named route definitions and smooth transitions for SupplyShare navigation.
+/// Named route definitions with navigation protection for SupplyShare.
 abstract final class AppRoutes {
   static const String splash = '/splash';
   static const String login = '/login';
@@ -15,12 +15,18 @@ abstract final class AppRoutes {
   static const String requests = '/requests';
   static const String hubs = '/hubs';
 
-  static Route<dynamic> onGenerateRoute(RouteSettings settings, Widget homeShell) {
-    final Widget page = switch (settings.name) {
+  static Route<dynamic> onGenerateRoute(
+    RouteSettings settings,
+    Widget homeShell, {
+    required bool isAuthenticated,
+  }) {
+    final name = settings.name;
+
+    final Widget page = switch (name) {
       splash => const SplashScreen(),
-      login => const LoginScreen(),
-      register => const CreateAccountScreen(),
-      _ => homeShell,
+      login => isAuthenticated ? homeShell : const LoginScreen(),
+      register => isAuthenticated ? homeShell : const CreateAccountScreen(),
+      _ => isAuthenticated ? homeShell : const LoginScreen(),
     };
 
     return PageRouteBuilder<void>(

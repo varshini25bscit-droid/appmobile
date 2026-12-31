@@ -2,7 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../constants/app_constants.dart';
 import '../constants/domain_enums.dart';
+import '../providers/auth_provider.dart';
 import '../providers/supply_share_provider.dart';
+import '../routes/app_routes.dart';
 import '../widgets/metric_card.dart';
 import '../widgets/relief_request_card.dart';
 import '../widgets/responsive_container.dart';
@@ -22,6 +24,8 @@ class SupplyDashboardScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider = SupplyShareScope.of(context);
+    final auth = AuthScope.of(context);
+    final user = auth.currentUser;
     final urgentRequests = provider.requests
         .where((r) => r.status != RequestStatus.delivered)
         .take(2)
@@ -61,7 +65,9 @@ class SupplyDashboardScreen extends StatelessWidget {
                         style: Theme.of(context).textTheme.headlineMedium,
                       ),
                       Text(
-                        AppConstants.appTagline,
+                        user != null
+                            ? '${user.fullName} • ${user.role}'
+                            : AppConstants.appTagline,
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                     ],
@@ -71,6 +77,19 @@ class SupplyDashboardScreen extends StatelessWidget {
                   label: 'Offline Ready',
                   color: AppConstants.statusSuccess,
                   icon: Icons.offline_pin_rounded,
+                ),
+                const SizedBox(width: AppConstants.spaceSm),
+                IconButton.outlined(
+                  tooltip: 'Sign out',
+                  onPressed: () async {
+                    await auth.logout();
+                    if (!context.mounted) return;
+                    Navigator.of(context).pushNamedAndRemoveUntil(
+                      AppRoutes.login,
+                      (_) => false,
+                    );
+                  },
+                  icon: const Icon(Icons.logout_rounded, size: 18),
                 ),
               ],
             ),

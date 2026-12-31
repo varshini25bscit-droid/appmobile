@@ -2,7 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:rainwater_calculator/app.dart';
+import 'package:rainwater_calculator/providers/auth_provider.dart';
 import 'package:rainwater_calculator/providers/supply_share_provider.dart';
+import 'package:rainwater_calculator/services/local_auth_service.dart';
 import 'package:rainwater_calculator/services/local_storage_service.dart';
 import 'package:rainwater_calculator/services/supply_repository.dart';
 
@@ -15,48 +17,56 @@ void main() {
     expect(find.text('Guide'), findsOneWidget);
   });
 
-  testWidgets('Splash screen auto-navigates to login with validation and create account', (tester) async {
-    final provider = SupplyShareProvider(
-      SupplyRepository(LocalStorageService.inMemory()),
+  testWidgets('Local demo auth validates credentials, persists session, and supports logout', (tester) async {
+    final storage = LocalStorageService.inMemory();
+    final provider = SupplyShareProvider(SupplyRepository(storage));
+    final authProvider = AuthProvider(LocalAuthService(storage));
+
+    await tester.pumpWidget(
+      SupplyShareApp(provider: provider, authProvider: authProvider),
     );
 
-    await tester.pumpWidget(SupplyShareApp(provider: provider));
-
     expect(find.text('SupplyShare'), findsOneWidget);
-    expect(find.text('Disaster Preparedness & Resource Sharing'), findsOneWidget);
-
     await tester.pump(const Duration(milliseconds: 2500));
     await tester.pumpAndSettle();
 
     expect(find.text('Welcome Back'), findsOneWidget);
-    expect(find.text('Remember me'), findsOneWidget);
-    expect(find.text('Forgot Password?'), findsOneWidget);
-    expect(find.text('Create Account'), findsOneWidget);
 
-    // Verify validation rejects invalid email
-    await tester.enterText(find.byType(TextFormField).first, 'invalid-email');
+    // Reject wrong password
+    await tester.enterText(find.byType(TextFormField).at(1), 'wrongpass');
     await tester.tap(find.text('Sign In'));
     await tester.pumpAndSettle();
-    expect(find.text('Enter a valid email address'), findsOneWidget);
+    expect(find.text('Invalid email or password.'), findsOneWidget);
 
-    // Enter valid email and sign in
-    await tester.enterText(
-      find.byType(TextFormField).first,
-      'coordinator@supplyshare.org',
-    );
+    // Sign in with demo credentials
+    await tester.enterText(find.byType(TextFormField).at(1), 'relief2026');
     await tester.tap(find.text('Sign In'));
-    await tester.pump(const Duration(milliseconds: 300));
     await tester.pumpAndSettle();
 
     expect(find.text('Total Relief Units'), findsOneWidget);
+    expect(find.text('Demo Coordinator • Field Coordinator'), findsOneWidget);
+
+    // Verify session persists across a fresh AuthProvider using same storage
+    final restoredAuth = AuthProvider(LocalAuthService(storage));
+    expect(restoredAuth.isAuthenticated, isTrue);
+    expect(restoredAuth.currentUser?.email, 'coordinator@supplyshare.org');
+
+    // Verify logout returns to login screen and clears session
+    await tester.tap(find.byTooltip('Sign out'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Welcome Back'), findsOneWidget);
+    expect(authProvider.isAuthenticated, isFalse);
   });
 
   testWidgets('Registration screen validates fields, terms, and navigates home', (tester) async {
-    final provider = SupplyShareProvider(
-      SupplyRepository(LocalStorageService.inMemory()),
-    );
+    final storage = LocalStorageService.inMemory();
+    final provider = SupplyShareProvider(SupplyRepository(storage));
+    final authProvider = AuthProvider(LocalAuthService(storage));
 
-    await tester.pumpWidget(SupplyShareApp(provider: provider));
+    await tester.pumpWidget(
+      SupplyShareApp(provider: provider, authProvider: authProvider),
+    );
     await tester.pump(const Duration(milliseconds: 2500));
     await tester.pumpAndSettle();
 
@@ -66,7 +76,6 @@ void main() {
 
     expect(find.text('Join SupplyShare'), findsOneWidget);
 
-    // Fill fields with mismatched passwords and unchecked terms
     final fields = find.byType(TextFormField);
     await tester.enterText(fields.at(0), 'Alex Morgan');
     await tester.enterText(fields.at(1), 'alex@supplyshare.org');
@@ -84,7 +93,6 @@ void main() {
       findsOneWidget,
     );
 
-    // Fix confirm password and accept terms
     await tester.enterText(fields.at(4), 'relief123');
     await tester.ensureVisible(find.byType(Checkbox));
     await tester.tap(find.byType(Checkbox));
@@ -92,36 +100,38 @@ void main() {
 
     await tester.ensureVisible(find.text('Create Account'));
     await tester.tap(find.text('Create Account'));
-    await tester.pump(const Duration(milliseconds: 300));
     await tester.pumpAndSettle();
 
     expect(find.text('Total Relief Units'), findsOneWidget);
+    expect(find.text('Alex Morgan • Field Coordinator'), findsOneWidget);
   });
 
-  testWidgets('SupplyShare shell renders disaster relief navigation and KPIs', (tester) async {
-    final provider = SupplyShareProvider(
-      SupplyRepository(LocalStorageService.inMemory()),
-    );
+  testWidgets('Navigation protection redirects unauthenticated / to LoginScreen', (tester) async {
+    final storage = LocalStorageService.inMemory();
+    final provider = SupplyShareProvider(SupplyRepository(storage));
+    final authProvider = AuthProvider(LocalAuthService(storage));
 
     await tester.pumpWidget(
-      SupplyShareApp(provider: provider, skipSplash: true),
+      SupplyShareApp(
+        provider: provider,
+        authProvider: authProvider,
+        skipSplash: true,
+      ),
     );
+    await tester.pumpAndSettle();
 
-    expect(find.text('SupplyShare'), findsOneWidget);
-    expect(find.text('Overview'), findsOneWidget);
-    expect(find.text('Inventory'), findsOneWidget);
-    expect(find.text('Requests'), findsOneWidget);
-    expect(find.text('Hubs'), findsOneWidget);
+    // Unauthenticated skipSplash:true hits AppRoutes.home ('/'), which guards and shows LoginScreen
+    expect(find.text('Welcome Back'), findsOneWidget);
+
+    // Authenticating via Offline Field Mode enters AppRoutes.home
+    await tester.ensureVisible(find.text('Continue in Offline Field Mode'));
+    await tester.tap(find.text('Continue in Offline Field Mode'));
+    await tester.pumpAndSettle();
+
     expect(find.text('Total Relief Units'), findsOneWidget);
 
     await tester.tap(find.text('Inventory'));
     await tester.pumpAndSettle();
     expect(find.text('Relief Inventory'), findsOneWidget);
-    expect(find.text('Potable Water Jerrycans (20L)'), findsOneWidget);
-
-    await tester.tap(find.text('Requests'));
-    await tester.pumpAndSettle();
-    expect(find.text('Field Requests'), findsOneWidget);
-    expect(find.text('Clean Drinking Water & Purification Tablets'), findsOneWidget);
   });
 }

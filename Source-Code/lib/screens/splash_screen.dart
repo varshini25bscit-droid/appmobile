@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../constants/app_constants.dart';
+import '../providers/auth_provider.dart';
 import '../routes/app_routes.dart';
 import '../widgets/supply_share_logo.dart';
 
@@ -60,7 +61,10 @@ class _SplashScreenState extends State<SplashScreen>
 
   void _navigateToLogin() {
     if (!mounted) return;
-    Navigator.of(context).pushReplacementNamed(AppRoutes.login);
+    final isAuthenticated = AuthScope.of(context).isAuthenticated;
+    Navigator.of(context).pushReplacementNamed(
+      isAuthenticated ? AppRoutes.home : AppRoutes.login,
+    );
   }
 
   @override

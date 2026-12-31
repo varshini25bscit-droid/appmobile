@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../constants/app_constants.dart';
+import '../providers/auth_provider.dart';
 import '../routes/app_routes.dart';
 import '../widgets/responsive_container.dart';
 import '../widgets/supply_card.dart';
@@ -28,6 +29,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
   bool _acceptedTerms = false;
   bool _showTermsError = false;
   bool _isSubmitting = false;
+  String? _authError;
 
   static final _emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
   static final _phoneDigitsRegex = RegExp(r'^\+?[\d\s\-()]{7,18}$');
@@ -51,14 +53,28 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
 
   Future<void> _submit() async {
     final formValid = _formKey.currentState?.validate() ?? false;
-    setState(() => _showTermsError = !_acceptedTerms);
+    setState(() {
+      _showTermsError = !_acceptedTerms;
+      _authError = null;
+    });
     if (!formValid || !_acceptedTerms) return;
 
     setState(() => _isSubmitting = true);
-    await Future<void>.delayed(const Duration(milliseconds: 220));
+    final result = await AuthScope.of(context).register(
+      fullName: _nameCtrl.text,
+      email: _emailCtrl.text,
+      phone: _phoneCtrl.text,
+      role: _selectedRole,
+      password: _passwordCtrl.text,
+    );
     if (!mounted) return;
 
     setState(() => _isSubmitting = false);
+    if (!result.success) {
+      setState(() => _authError = result.errorMessage);
+      return;
+    }
+
     Navigator.of(context).pushNamedAndRemoveUntil(
       AppRoutes.home,
       (_) => false,
@@ -267,6 +283,26 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                             ),
                           ),
                         const SizedBox(height: AppConstants.spaceXl),
+                        if (_authError != null) ...[
+                          Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: colors.error.withValues(alpha: 0.1),
+                              borderRadius: BorderRadius.circular(AppConstants.radiusSm),
+                              border: Border.all(
+                                color: colors.error.withValues(alpha: 0.35),
+                              ),
+                            ),
+                            child: Text(
+                              _authError!,
+                              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                    color: colors.error,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                            ),
+                          ),
+                          const SizedBox(height: AppConstants.spaceMd),
+                        ],
                         FilledButton.icon(
                           onPressed: _isSubmitting ? null : _submit,
                           icon: _isSubmitting

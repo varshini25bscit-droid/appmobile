@@ -28,6 +28,8 @@ abstract final class AppConstants {
   static const String storageRequestsKey = 'supplyshare_requests_v1';
   static const String storageHubsKey = 'supplyshare_hubs_v1';
   static const String storageThemeModeKey = 'supplyshare_theme_mode_v1';
+  static const String storageAuthUsersKey = 'supplyshare_auth_users_v1';
+  static const String storageAuthSessionKey = 'supplyshare_auth_session_v1';
 
   // Spacing tokens
   static const double spaceXs = 4;
