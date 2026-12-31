@@ -230,12 +230,12 @@ void main() {
     expect(find.text('1. Emergency Supplies'), findsOneWidget);
     expect(find.text('2. Drinking Water'), findsOneWidget);
 
-    // Select first option for all 7 questions
+    // Select a mix of Ready and Not Ready answers to test priority improvements & follow-up checklist
     final answerLabels = [
       'Complete Kit',
-      '72+ Hours',
+      'Under 24h', // 0 pts -> Critical priority improvement
       '3+ Days Stock',
-      'Fully Stocked',
+      'Basic Only', // 1 pt -> Missing action
       'Backup Ready',
       'Plan Verified',
       'Saved & Printed',
@@ -258,7 +258,26 @@ void main() {
     await tester.tap(find.text('Submit Assessment'));
     await tester.pumpAndSettle();
 
-    expect(find.text('100% Readiness'), findsOneWidget);
-    expect(find.text('High Emergency Readiness'), findsOneWidget);
+    expect(find.text('Assessment Results'), findsOneWidget);
+    expect(find.text('Priority Improvements'), findsOneWidget);
+    expect(find.text('Drinking Water'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Missing Preparedness Actions'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Missing Preparedness Actions'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Generate Follow-Up Checklist'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Generate Follow-Up Checklist'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Preparedness Checklist'), findsOneWidget);
+    expect(find.text('Action: Upgrade Drinking Water'), findsOneWidget);
   });
 }

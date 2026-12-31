@@ -6,6 +6,31 @@ import '../models/relief_request.dart';
 import '../models/supply_item.dart';
 import '../services/supply_repository.dart';
 
+/// Checklist entry tracked in the SupplyShare preparedness checklist.
+class ChecklistItem {
+  const ChecklistItem({
+    required this.id,
+    required this.title,
+    required this.category,
+    required this.checked,
+    this.isPriority = false,
+  });
+
+  final String id;
+  final String title;
+  final String category;
+  final bool checked;
+  final bool isPriority;
+
+  ChecklistItem copyWith({bool? checked}) => ChecklistItem(
+        id: id,
+        title: title,
+        category: category,
+        checked: checked ?? this.checked,
+        isPriority: isPriority,
+      );
+}
+
 /// Central reactive state controller for SupplyShare.
 class SupplyShareProvider extends ChangeNotifier {
   SupplyShareProvider(this._repository) {
@@ -19,6 +44,38 @@ class SupplyShareProvider extends ChangeNotifier {
   List<SupplyItem> _supplies = [];
   List<ReliefRequest> _requests = [];
   List<DistributionHub> _hubs = [];
+  List<ChecklistItem> _checklist = [
+    const ChecklistItem(
+      id: 'chk-1',
+      title: 'Water Purification & 20L Jerrycans',
+      category: 'Hydration',
+      checked: true,
+    ),
+    const ChecklistItem(
+      id: 'chk-2',
+      title: 'First-Aid Trauma Kit & Prescription Pack',
+      category: 'Medical',
+      checked: true,
+    ),
+    const ChecklistItem(
+      id: 'chk-3',
+      title: 'Hand-Crank / Solar Emergency Radio',
+      category: 'Comms',
+      checked: false,
+    ),
+    const ChecklistItem(
+      id: 'chk-4',
+      title: 'Thermal Blankets & Waterproof Tarp',
+      category: 'Shelter',
+      checked: true,
+    ),
+    const ChecklistItem(
+      id: 'chk-5',
+      title: 'High-Energy Rations (3-Day Supply)',
+      category: 'Food',
+      checked: false,
+    ),
+  ];
 
   SupplyCategory? _selectedCategory;
   UrgencyLevel? _selectedUrgency;
@@ -27,6 +84,36 @@ class SupplyShareProvider extends ChangeNotifier {
   List<SupplyItem> get supplies => List.unmodifiable(_supplies);
   List<ReliefRequest> get requests => List.unmodifiable(_requests);
   List<DistributionHub> get hubs => List.unmodifiable(_hubs);
+  List<ChecklistItem> get checklist => List.unmodifiable(_checklist);
+
+  void toggleChecklistItem(String id) {
+    final index = _checklist.indexWhere((e) => e.id == id);
+    if (index == -1) return;
+    _checklist[index] = _checklist[index].copyWith(
+      checked: !_checklist[index].checked,
+    );
+    notifyListeners();
+  }
+
+  /// Adds missing preparedness actions from an assessment without duplicating titles.
+  int generateFollowUpChecklist(List<ChecklistItem> followUps) {
+    var added = 0;
+    final existingTitles =
+        _checklist.map((e) => e.title.toLowerCase()).toSet();
+    final newItems = <ChecklistItem>[];
+    for (final item in followUps) {
+      if (!existingTitles.contains(item.title.toLowerCase())) {
+        newItems.add(item);
+        existingTitles.add(item.title.toLowerCase());
+        added++;
+      }
+    }
+    if (newItems.isNotEmpty) {
+      _checklist = [...newItems, ..._checklist];
+      notifyListeners();
+    }
+    return added;
+  }
 
   SupplyCategory? get selectedCategory => _selectedCategory;
   UrgencyLevel? get selectedUrgency => _selectedUrgency;

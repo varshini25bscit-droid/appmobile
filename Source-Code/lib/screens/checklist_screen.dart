@@ -1,58 +1,23 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../constants/app_constants.dart';
+import '../providers/supply_share_provider.dart';
 import '../screens/hubs_guide_screen.dart';
 import '../widgets/responsive_container.dart';
 import '../widgets/section_header.dart';
 import '../widgets/status_badge.dart';
 import '../widgets/supply_card.dart';
 
-/// Interactive emergency preparedness checklist for responders and households.
-class ChecklistScreen extends StatefulWidget {
+/// Interactive emergency preparedness checklist synced with assessment follow-ups.
+class ChecklistScreen extends StatelessWidget {
   const ChecklistScreen({super.key});
 
   @override
-  State<ChecklistScreen> createState() => _ChecklistScreenState();
-}
-
-class _ChecklistScreenState extends State<ChecklistScreen> {
-  final List<_ChecklistEntry> _items = [
-    _ChecklistEntry(
-      title: 'Water Purification & 20L Jerrycans',
-      category: 'Hydration',
-      checked: true,
-    ),
-    _ChecklistEntry(
-      title: 'First-Aid Trauma Kit & Prescription Pack',
-      category: 'Medical',
-      checked: true,
-    ),
-    _ChecklistEntry(
-      title: 'Hand-Crank / Solar Emergency Radio',
-      category: 'Comms',
-      checked: false,
-    ),
-    _ChecklistEntry(
-      title: 'Thermal Blankets & Waterproof Tarp',
-      category: 'Shelter',
-      checked: true,
-    ),
-    _ChecklistEntry(
-      title: 'High-Energy Rations (3-Day Supply)',
-      category: 'Food',
-      checked: false,
-    ),
-    _ChecklistEntry(
-      title: 'Offline Hub Coordinates & ID Copies',
-      category: 'Docs',
-      checked: false,
-    ),
-  ];
-
-  @override
   Widget build(BuildContext context) {
-    final completed = _items.where((e) => e.checked).length;
-    final progress = _items.isEmpty ? 0.0 : completed / _items.length;
+    final provider = SupplyShareScope.of(context);
+    final items = provider.checklist;
+    final completed = items.where((e) => e.checked).length;
+    final progress = items.isEmpty ? 0.0 : completed / items.length;
 
     return Scaffold(
       appBar: AppBar(
@@ -101,8 +66,8 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
                         ),
                       ),
                       StatusBadge(
-                        label: '$completed / ${_items.length} Done',
-                        color: completed == _items.length
+                        label: '$completed / ${items.length} Done',
+                        color: completed == items.length
                             ? AppConstants.statusSuccess
                             : AppConstants.skyBlue,
                       ),
@@ -123,19 +88,18 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
             const SizedBox(height: AppConstants.spaceXl),
             const SectionHeader(title: 'Essential Items'),
             const SizedBox(height: AppConstants.spaceSm),
-            for (final item in _items) ...[
+            for (final item in items) ...[
               SupplyCard(
                 padding: const EdgeInsets.symmetric(
                   horizontal: AppConstants.spaceMd,
                   vertical: AppConstants.spaceSm,
                 ),
-                onTap: () => setState(() => item.checked = !item.checked),
+                onTap: () => provider.toggleChecklistItem(item.id),
                 child: Row(
                   children: [
                     Checkbox(
                       value: item.checked,
-                      onChanged: (val) =>
-                          setState(() => item.checked = val ?? false),
+                      onChanged: (_) => provider.toggleChecklistItem(item.id),
                     ),
                     Expanded(
                       child: Column(
@@ -160,6 +124,11 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
                         ],
                       ),
                     ),
+                    if (item.isPriority && !item.checked)
+                      const StatusBadge(
+                        label: 'Priority',
+                        color: AppConstants.statusWarning,
+                      ),
                   ],
                 ),
               ),
@@ -170,16 +139,4 @@ class _ChecklistScreenState extends State<ChecklistScreen> {
       ),
     );
   }
-}
-
-class _ChecklistEntry {
-  _ChecklistEntry({
-    required this.title,
-    required this.category,
-    required this.checked,
-  });
-
-  final String title;
-  final String category;
-  bool checked;
 }

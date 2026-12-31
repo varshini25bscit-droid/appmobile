@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../constants/app_constants.dart';
 import '../data/assessment_questions_data.dart';
 import '../providers/supply_share_provider.dart';
+import '../screens/assessment_results_screen.dart';
 import '../screens/requests_screen.dart';
 import '../widgets/responsive_container.dart';
 import '../widgets/section_header.dart';
@@ -11,7 +12,9 @@ import '../widgets/supply_card.dart';
 
 /// Structured 7-domain disaster preparedness assessment with answer selection and submission.
 class AssessmentScreen extends StatefulWidget {
-  const AssessmentScreen({super.key});
+  const AssessmentScreen({super.key, this.onNavigateChecklist});
+
+  final VoidCallback? onNavigateChecklist;
 
   @override
   State<AssessmentScreen> createState() => _AssessmentScreenState();
@@ -53,13 +56,15 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
       _submitted = true;
       _showValidationHint = false;
     });
-    if (_scrollController.hasClients) {
-      _scrollController.animateTo(
-        0,
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeOutCubic,
-      );
-    }
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => AssessmentResultsScreen(
+          answers: Map<String, AssessmentOption>.from(_answers),
+          onRetake: _resetAssessment,
+          onChecklistGenerated: widget.onNavigateChecklist,
+        ),
+      ),
+    );
   }
 
   void _resetAssessment() {

@@ -107,7 +107,10 @@ class _SupplyHomeShellState extends State<_SupplyHomeShell> {
         key: const ValueKey('tab-home'),
         onNavigateTab: (index) => setState(() => _selectedIndex = index),
       ),
-      const AssessmentScreen(key: ValueKey('tab-assessment')),
+      AssessmentScreen(
+        key: const ValueKey('tab-assessment'),
+        onNavigateChecklist: () => setState(() => _selectedIndex = 3),
+      ),
       const InventoryScreen(key: ValueKey('tab-resources')),
       const ChecklistScreen(key: ValueKey('tab-checklist')),
       const ProfileScreen(key: ValueKey('tab-profile')),
