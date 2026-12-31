@@ -1,13 +1,41 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:rainwater_calculator/app.dart';
+import 'package:rainwater_calculator/providers/supply_share_provider.dart';
+import 'package:rainwater_calculator/services/local_storage_service.dart';
+import 'package:rainwater_calculator/services/supply_repository.dart';
 
 void main() {
-  testWidgets('App shell renders navigation', (tester) async {
+  testWidgets('Preserved template shell renders navigation', (tester) async {
     await tester.pumpWidget(const RainWaterApp());
     expect(find.text('RainWater'), findsOneWidget);
     expect(find.text('Calculate'), findsOneWidget);
     expect(find.text('History'), findsOneWidget);
     expect(find.text('Guide'), findsOneWidget);
+  });
+
+  testWidgets('SupplyShare shell renders disaster relief navigation and KPIs', (tester) async {
+    final provider = SupplyShareProvider(
+      SupplyRepository(LocalStorageService.inMemory()),
+    );
+
+    await tester.pumpWidget(SupplyShareApp(provider: provider));
+
+    expect(find.text('SupplyShare'), findsOneWidget);
+    expect(find.text('Overview'), findsOneWidget);
+    expect(find.text('Inventory'), findsOneWidget);
+    expect(find.text('Requests'), findsOneWidget);
+    expect(find.text('Hubs'), findsOneWidget);
+    expect(find.text('Total Relief Units'), findsOneWidget);
+
+    await tester.tap(find.text('Inventory'));
+    await tester.pumpAndSettle();
+    expect(find.text('Relief Inventory'), findsOneWidget);
+    expect(find.text('Potable Water Jerrycans (20L)'), findsOneWidget);
+
+    await tester.tap(find.text('Requests'));
+    await tester.pumpAndSettle();
+    expect(find.text('Field Requests'), findsOneWidget);
+    expect(find.text('Clean Drinking Water & Purification Tablets'), findsOneWidget);
   });
 }

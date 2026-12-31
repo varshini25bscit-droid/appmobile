@@ -1,11 +1,110 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'core/app_constants.dart';
+import 'providers/supply_share_provider.dart';
+import 'routes/app_routes.dart';
 import 'screens/calculator_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/guide_screen.dart';
 import 'screens/history_screen.dart';
+import 'screens/hubs_guide_screen.dart';
+import 'screens/inventory_screen.dart';
+import 'screens/requests_screen.dart';
+import 'screens/supply_dashboard_screen.dart';
+import 'services/local_storage_service.dart';
+import 'services/supply_repository.dart';
 import 'theme/app_theme.dart';
+import 'theme/supply_share_theme.dart';
 
+/// Root application widget for SupplyShare disaster relief coordination.
+class SupplyShareApp extends StatefulWidget {
+  const SupplyShareApp({super.key, this.provider});
+
+  final SupplyShareProvider? provider;
+
+  @override
+  State<SupplyShareApp> createState() => _SupplyShareAppState();
+}
+
+class _SupplyShareAppState extends State<SupplyShareApp> {
+  late final SupplyShareProvider _provider;
+  late final bool _ownsProvider;
+  final ThemeMode _themeMode = ThemeMode.system;
+  int _selectedIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _ownsProvider = widget.provider == null;
+    _provider = widget.provider ??
+        SupplyShareProvider(SupplyRepository(LocalStorageService.inMemory()));
+  }
+
+  @override
+  void dispose() {
+    if (_ownsProvider) {
+      _provider.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final destinations = <Widget>[
+      SupplyDashboardScreen(
+        onNavigateTab: (index) => setState(() => _selectedIndex = index),
+      ),
+      const InventoryScreen(),
+      const RequestsScreen(),
+      const HubsGuideScreen(),
+    ];
+
+    final shell = Scaffold(
+      body: IndexedStack(index: _selectedIndex, children: destinations),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _selectedIndex,
+        onDestinationSelected: (index) => setState(() => _selectedIndex = index),
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.dashboard_outlined),
+            selectedIcon: Icon(Icons.dashboard),
+            label: 'Overview',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.inventory_2_outlined),
+            selectedIcon: Icon(Icons.inventory_2),
+            label: 'Inventory',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.sos_outlined),
+            selectedIcon: Icon(Icons.sos),
+            label: 'Requests',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.hub_outlined),
+            selectedIcon: Icon(Icons.hub),
+            label: 'Hubs',
+          ),
+        ],
+      ),
+    );
+
+    return SupplyShareScope(
+      provider: _provider,
+      child: MaterialApp(
+        title: AppConstants.appName,
+        debugShowCheckedModeBanner: false,
+        theme: SupplyShareTheme.light,
+        darkTheme: SupplyShareTheme.dark,
+        themeMode: _themeMode,
+        onGenerateRoute: (settings) => AppRoutes.onGenerateRoute(settings, shell),
+        home: shell,
+      ),
+    );
+  }
+}
+
+/// Preserved legacy shell from the initial template.
 class RainWaterApp extends StatefulWidget {
   const RainWaterApp({super.key});
 

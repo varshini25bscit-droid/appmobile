@@ -1,0 +1,174 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../core/domain_enums.dart';
+import '../models/distribution_hub.dart';
+import '../models/relief_request.dart';
+import '../models/supply_item.dart';
+import '../services/supply_repository.dart';
+
+/// Central reactive state controller for SupplyShare.
+class SupplyShareProvider extends ChangeNotifier {
+  SupplyShareProvider(this._repository) {
+    _supplies = _repository.loadSupplies();
+    _requests = _repository.loadRequests();
+    _hubs = _repository.loadHubs();
+  }
+
+  final SupplyRepository _repository;
+
+  List<SupplyItem> _supplies = [];
+  List<ReliefRequest> _requests = [];
+  List<DistributionHub> _hubs = [];
+
+  SupplyCategory? _selectedCategory;
+  UrgencyLevel? _selectedUrgency;
+  String _searchQuery = '';
+
+  List<SupplyItem> get supplies => List.unmodifiable(_supplies);
+  List<ReliefRequest> get requests => List.unmodifiable(_requests);
+  List<DistributionHub> get hubs => List.unmodifiable(_hubs);
+
+  SupplyCategory? get selectedCategory => _selectedCategory;
+  UrgencyLevel? get selectedUrgency => _selectedUrgency;
+  String get searchQuery => _searchQuery;
+
+  int get totalStockUnits =>
+      _supplies.fold<int>(0, (sum, item) => sum + item.quantity);
+
+  int get lowStockCount =>
+      _supplies.where((item) => item.isLowStock).length;
+
+  int get activeRequestsCount => _requests
+      .where((req) => req.status != RequestStatus.delivered)
+      .length;
+
+  int get criticalRequestsCount => _requests
+      .where(
+        (req) =>
+            req.urgency == UrgencyLevel.critical &&
+            req.status != RequestStatus.delivered,
+      )
+      .length;
+
+  List<SupplyItem> get filteredSupplies {
+    return _supplies.where((item) {
+      final matchesCategory =
+          _selectedCategory == null || item.category == _selectedCategory;
+      final q = _searchQuery.trim().toLowerCase();
+      final matchesQuery = q.isEmpty ||
+          item.name.toLowerCase().contains(q) ||
+          item.hubName.toLowerCase().contains(q);
+      return matchesCategory && matchesQuery;
+    }).toList();
+  }
+
+  List<ReliefRequest> get filteredRequests {
+    return _requests.where((req) {
+      return _selectedUrgency == null || req.urgency == _selectedUrgency;
+    }).toList();
+  }
+
+  void setCategoryFilter(SupplyCategory? category) {
+    _selectedCategory = category;
+    notifyListeners();
+  }
+
+  void setUrgencyFilter(UrgencyLevel? urgency) {
+    _selectedUrgency = urgency;
+    notifyListeners();
+  }
+
+  void setSearchQuery(String query) {
+    _searchQuery = query;
+    notifyListeners();
+  }
+
+  Future<void> adjustSupplyQuantity(String id, int delta) async {
+    final index = _supplies.indexWhere((item) => item.id == id);
+    if (index == -1) return;
+    final current = _supplies[index];
+    final nextQty = (current.quantity + delta).clamp(0, 999999);
+    _supplies[index] = current.copyWith(
+      quantity: nextQty,
+      updatedAt: DateTime.now(),
+    );
+    notifyListeners();
+    await _repository.saveSupplies(_supplies);
+  }
+
+  Future<void> addSupplyItem({
+    required String name,
+    required SupplyCategory category,
+    required int quantity,
+    required String unit,
+    required int minThreshold,
+    required String hubName,
+  }) async {
+    final item = SupplyItem(
+      id: 'sup-${DateTime.now().millisecondsSinceEpoch}',
+      name: name.trim(),
+      category: category,
+      quantity: quantity,
+      unit: unit.trim().isEmpty ? 'units' : unit.trim(),
+      minThreshold: minThreshold,
+      hubName: hubName.trim().isEmpty ? 'Central Civic Hub' : hubName.trim(),
+      updatedAt: DateTime.now(),
+    );
+    _supplies = [item, ..._supplies];
+    notifyListeners();
+    await _repository.saveSupplies(_supplies);
+  }
+
+  Future<void> advanceRequestStatus(String id) async {
+    final index = _requests.indexWhere((req) => req.id == id);
+    if (index == -1) return;
+    final current = _requests[index];
+    if (current.status == RequestStatus.delivered) return;
+    _requests[index] = current.copyWith(status: current.status.next);
+    notifyListeners();
+    await _repository.saveRequests(_requests);
+  }
+
+  Future<void> createReliefRequest({
+    required String title,
+    required String location,
+    required SupplyCategory category,
+    required int quantityNeeded,
+    required String unit,
+    required UrgencyLevel urgency,
+    required String requesterName,
+    String notes = '',
+  }) async {
+    final request = ReliefRequest(
+      id: 'req-${DateTime.now().millisecondsSinceEpoch}',
+      title: title.trim(),
+      location: location.trim(),
+      category: category,
+      quantityNeeded: quantityNeeded,
+      unit: unit.trim().isEmpty ? 'units' : unit.trim(),
+      urgency: urgency,
+      status: RequestStatus.pending,
+      requesterName: requesterName.trim().isEmpty ? 'Field Team' : requesterName.trim(),
+      createdAt: DateTime.now(),
+      notes: notes.trim(),
+    );
+    _requests = [request, ..._requests];
+    notifyListeners();
+    await _repository.saveRequests(_requests);
+  }
+}
+
+/// InheritedNotifier scope exposing [SupplyShareProvider] down the widget tree.
+class SupplyShareScope extends InheritedNotifier<SupplyShareProvider> {
+  const SupplyShareScope({
+    super.key,
+    required SupplyShareProvider provider,
+    required super.child,
+  }) : super(notifier: provider);
+
+  static SupplyShareProvider of(BuildContext context) {
+    final scope = context.dependOnInheritedWidgetOfExactType<SupplyShareScope>();
+    assert(scope != null, 'No SupplyShareScope found in widget tree');
+    return scope!.notifier!;
+  }
+}
