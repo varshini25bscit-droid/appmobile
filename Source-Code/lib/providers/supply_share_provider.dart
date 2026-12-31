@@ -50,6 +50,22 @@ class SupplyShareProvider extends ChangeNotifier {
       )
       .length;
 
+  /// Percentage (0.0 - 1.0) representing overall hub stock & dispatch readiness.
+  double get preparednessScore {
+    if (_supplies.isEmpty) return 0;
+    final healthyCount = _supplies.where((item) => !item.isLowStock).length;
+    final stockHealth = healthyCount / _supplies.length;
+    final deliveredCount =
+        _requests.where((req) => req.status == RequestStatus.delivered).length;
+    final requestHealth =
+        _requests.isEmpty ? 1.0 : deliveredCount / _requests.length;
+    return ((stockHealth * 0.7) + (requestHealth * 0.3)).clamp(0.0, 1.0);
+  }
+
+  /// Number of supply items that are currently well-stocked above minimum threshold.
+  int get healthyStockCount =>
+      _supplies.where((item) => !item.isLowStock).length;
+
   List<SupplyItem> get filteredSupplies {
     return _supplies.where((item) {
       final matchesCategory =

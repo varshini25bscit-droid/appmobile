@@ -43,8 +43,24 @@ void main() {
     await tester.tap(find.text('Sign In'));
     await tester.pumpAndSettle();
 
+    expect(find.text('SupplyShare • Field Coordinator'), findsOneWidget);
+    expect(find.text('Preparedness Progress'), findsOneWidget);
+    expect(find.text('Quick Actions'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Total Relief Units'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Resource-Sharing Summary'), findsOneWidget);
     expect(find.text('Total Relief Units'), findsOneWidget);
-    expect(find.text('Demo Coordinator • Field Coordinator'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Recent Activities'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Recent Activities'), findsOneWidget);
 
     // Verify session persists across a fresh AuthProvider using same storage
     final restoredAuth = AuthProvider(LocalAuthService(storage));
@@ -52,6 +68,11 @@ void main() {
     expect(restoredAuth.currentUser?.email, 'coordinator@supplyshare.org');
 
     // Verify logout returns to login screen and clears session
+    await tester.scrollUntilVisible(
+      find.byTooltip('Sign out'),
+      -250,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.byTooltip('Sign out'));
     await tester.pumpAndSettle();
 
@@ -102,8 +123,8 @@ void main() {
     await tester.tap(find.text('Create Account'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Total Relief Units'), findsOneWidget);
-    expect(find.text('Alex Morgan • Field Coordinator'), findsOneWidget);
+    expect(find.text('Preparedness Progress'), findsOneWidget);
+    expect(find.text('SupplyShare • Field Coordinator'), findsOneWidget);
   });
 
   testWidgets('Navigation protection redirects unauthenticated / to LoginScreen', (tester) async {
@@ -128,7 +149,7 @@ void main() {
     await tester.tap(find.text('Continue in Offline Field Mode'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Total Relief Units'), findsOneWidget);
+    expect(find.text('Preparedness Progress'), findsOneWidget);
 
     await tester.tap(find.text('Inventory'));
     await tester.pumpAndSettle();
