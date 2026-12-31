@@ -18,9 +18,19 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameCtrl = TextEditingController();
   final _emailCtrl = TextEditingController();
+  final _phoneCtrl = TextEditingController();
   final _passwordCtrl = TextEditingController();
+  final _confirmPasswordCtrl = TextEditingController();
+
   String _selectedRole = 'Field Coordinator';
   bool _obscurePassword = true;
+  bool _obscureConfirmPassword = true;
+  bool _acceptedTerms = false;
+  bool _showTermsError = false;
+  bool _isSubmitting = false;
+
+  static final _emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+  static final _phoneDigitsRegex = RegExp(r'^\+?[\d\s\-()]{7,18}$');
 
   static const _roles = [
     'Field Coordinator',
@@ -33,17 +43,32 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
   void dispose() {
     _nameCtrl.dispose();
     _emailCtrl.dispose();
+    _phoneCtrl.dispose();
     _passwordCtrl.dispose();
+    _confirmPasswordCtrl.dispose();
     super.dispose();
   }
 
-  void _submit() {
-    if (!(_formKey.currentState?.validate() ?? false)) return;
-    Navigator.of(context).pushReplacementNamed(AppRoutes.home);
+  Future<void> _submit() async {
+    final formValid = _formKey.currentState?.validate() ?? false;
+    setState(() => _showTermsError = !_acceptedTerms);
+    if (!formValid || !_acceptedTerms) return;
+
+    setState(() => _isSubmitting = true);
+    await Future<void>.delayed(const Duration(milliseconds: 220));
+    if (!mounted) return;
+
+    setState(() => _isSubmitting = false);
+    Navigator.of(context).pushNamedAndRemoveUntil(
+      AppRoutes.home,
+      (_) => false,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     return Scaffold(
       appBar: AppBar(title: const Text('Create Responder Account')),
       body: SafeArea(
@@ -52,9 +77,9 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(AppConstants.spaceXl),
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 460),
+                constraints: const BoxConstraints(maxWidth: 480),
                 child: SupplyCard(
-                  padding: const EdgeInsets.all(AppConstants.spaceXl),
+                  padding: const EdgeInsets.all(AppConstants.space2xl),
                   child: Form(
                     key: _formKey,
                     child: Column(
@@ -77,13 +102,51 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                         TextFormField(
                           controller: _nameCtrl,
                           textInputAction: TextInputAction.next,
+                          textCapitalization: TextCapitalization.words,
                           decoration: const InputDecoration(
                             labelText: 'Full Name',
+                            hintText: 'Alex Morgan',
                             prefixIcon: Icon(Icons.person_outline_rounded),
                           ),
                           validator: (value) {
                             if (value == null || value.trim().length < 2) {
                               return 'Enter your full name';
+                            }
+                            return null;
+                          },
+                        ),
+                        const SizedBox(height: AppConstants.spaceMd),
+                        TextFormField(
+                          controller: _emailCtrl,
+                          keyboardType: TextInputType.emailAddress,
+                          textInputAction: TextInputAction.next,
+                          decoration: const InputDecoration(
+                            labelText: 'Email Address',
+                            hintText: 'responder@supplyshare.org',
+                            prefixIcon: Icon(Icons.mail_outline_rounded),
+                          ),
+                          validator: (value) {
+                            final email = value?.trim() ?? '';
+                            if (email.isEmpty || !_emailRegex.hasMatch(email)) {
+                              return 'Enter a valid email address';
+                            }
+                            return null;
+                          },
+                        ),
+                        const SizedBox(height: AppConstants.spaceMd),
+                        TextFormField(
+                          controller: _phoneCtrl,
+                          keyboardType: TextInputType.phone,
+                          textInputAction: TextInputAction.next,
+                          decoration: const InputDecoration(
+                            labelText: 'Phone Number',
+                            hintText: '+1 555 014 8920',
+                            prefixIcon: Icon(Icons.phone_outlined),
+                          ),
+                          validator: (value) {
+                            final phone = value?.trim() ?? '';
+                            if (phone.isEmpty || !_phoneDigitsRegex.hasMatch(phone)) {
+                              return 'Enter a valid phone number';
                             }
                             return null;
                           },
@@ -104,30 +167,16 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                         ),
                         const SizedBox(height: AppConstants.spaceMd),
                         TextFormField(
-                          controller: _emailCtrl,
-                          keyboardType: TextInputType.emailAddress,
-                          textInputAction: TextInputAction.next,
-                          decoration: const InputDecoration(
-                            labelText: 'Email Address',
-                            prefixIcon: Icon(Icons.mail_outline_rounded),
-                          ),
-                          validator: (value) {
-                            final email = value?.trim() ?? '';
-                            if (email.isEmpty || !email.contains('@')) {
-                              return 'Enter a valid email address';
-                            }
-                            return null;
-                          },
-                        ),
-                        const SizedBox(height: AppConstants.spaceMd),
-                        TextFormField(
                           controller: _passwordCtrl,
                           obscureText: _obscurePassword,
+                          textInputAction: TextInputAction.next,
                           decoration: InputDecoration(
                             labelText: 'Password',
                             prefixIcon: const Icon(Icons.lock_outline_rounded),
                             suffixIcon: IconButton(
-                              tooltip: _obscurePassword ? 'Show password' : 'Hide password',
+                              tooltip: _obscurePassword
+                                  ? 'Show password'
+                                  : 'Hide password',
                               onPressed: () => setState(
                                 () => _obscurePassword = !_obscurePassword,
                               ),
@@ -145,11 +194,94 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                             return null;
                           },
                         ),
+                        const SizedBox(height: AppConstants.spaceMd),
+                        TextFormField(
+                          controller: _confirmPasswordCtrl,
+                          obscureText: _obscureConfirmPassword,
+                          textInputAction: TextInputAction.done,
+                          decoration: InputDecoration(
+                            labelText: 'Confirm Password',
+                            prefixIcon: const Icon(Icons.lock_reset_rounded),
+                            suffixIcon: IconButton(
+                              tooltip: _obscureConfirmPassword
+                                  ? 'Show password'
+                                  : 'Hide password',
+                              onPressed: () => setState(
+                                () => _obscureConfirmPassword =
+                                    !_obscureConfirmPassword,
+                              ),
+                              icon: Icon(
+                                _obscureConfirmPassword
+                                    ? Icons.visibility_outlined
+                                    : Icons.visibility_off_outlined,
+                              ),
+                            ),
+                          ),
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return 'Confirm your password';
+                            }
+                            if (value != _passwordCtrl.text) {
+                              return 'Passwords do not match';
+                            }
+                            return null;
+                          },
+                        ),
+                        const SizedBox(height: AppConstants.spaceMd),
+                        InkWell(
+                          borderRadius: BorderRadius.circular(AppConstants.radiusSm),
+                          onTap: () => setState(() {
+                            _acceptedTerms = !_acceptedTerms;
+                            if (_acceptedTerms) _showTermsError = false;
+                          }),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              Checkbox(
+                                value: _acceptedTerms,
+                                onChanged: (val) => setState(() {
+                                  _acceptedTerms = val ?? false;
+                                  if (_acceptedTerms) _showTermsError = false;
+                                }),
+                              ),
+                              Expanded(
+                                child: Text(
+                                  'I accept the SupplyShare Terms of Service and Disaster Data Privacy Policy.',
+                                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                        color: colors.onSurface,
+                                      ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (_showTermsError)
+                          Padding(
+                            padding: const EdgeInsets.only(left: 12, top: 4),
+                            child: Text(
+                              'Please accept the terms and privacy policy to continue',
+                              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                    color: colors.error,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                            ),
+                          ),
                         const SizedBox(height: AppConstants.spaceXl),
                         FilledButton.icon(
-                          onPressed: _submit,
-                          icon: const Icon(Icons.person_add_alt_1_rounded),
-                          label: const Text('Create Account'),
+                          onPressed: _isSubmitting ? null : _submit,
+                          icon: _isSubmitting
+                              ? const SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: AppConstants.pureWhite,
+                                  ),
+                                )
+                              : const Icon(Icons.person_add_alt_1_rounded),
+                          label: Text(
+                            _isSubmitting ? 'Creating Account...' : 'Create Account',
+                          ),
                         ),
                         const SizedBox(height: AppConstants.spaceSm),
                         TextButton(

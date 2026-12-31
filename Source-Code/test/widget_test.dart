@@ -51,6 +51,53 @@ void main() {
     expect(find.text('Total Relief Units'), findsOneWidget);
   });
 
+  testWidgets('Registration screen validates fields, terms, and navigates home', (tester) async {
+    final provider = SupplyShareProvider(
+      SupplyRepository(LocalStorageService.inMemory()),
+    );
+
+    await tester.pumpWidget(SupplyShareApp(provider: provider));
+    await tester.pump(const Duration(milliseconds: 2500));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Create Account'));
+    await tester.tap(find.text('Create Account'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Join SupplyShare'), findsOneWidget);
+
+    // Fill fields with mismatched passwords and unchecked terms
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'Alex Morgan');
+    await tester.enterText(fields.at(1), 'alex@supplyshare.org');
+    await tester.enterText(fields.at(2), '+1 555 014 8920');
+    await tester.enterText(fields.at(3), 'relief123');
+    await tester.enterText(fields.at(4), 'mismatch');
+
+    await tester.ensureVisible(find.text('Create Account'));
+    await tester.tap(find.text('Create Account'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Passwords do not match'), findsOneWidget);
+    expect(
+      find.text('Please accept the terms and privacy policy to continue'),
+      findsOneWidget,
+    );
+
+    // Fix confirm password and accept terms
+    await tester.enterText(fields.at(4), 'relief123');
+    await tester.ensureVisible(find.byType(Checkbox));
+    await tester.tap(find.byType(Checkbox));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Create Account'));
+    await tester.tap(find.text('Create Account'));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Total Relief Units'), findsOneWidget);
+  });
+
   testWidgets('SupplyShare shell renders disaster relief navigation and KPIs', (tester) async {
     final provider = SupplyShareProvider(
       SupplyRepository(LocalStorageService.inMemory()),
