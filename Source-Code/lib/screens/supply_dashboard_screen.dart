@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../core/app_constants.dart';
-import '../core/domain_enums.dart';
+import '../constants/app_constants.dart';
+import '../constants/domain_enums.dart';
 import '../providers/supply_share_provider.dart';
 import '../widgets/metric_card.dart';
 import '../widgets/relief_request_card.dart';

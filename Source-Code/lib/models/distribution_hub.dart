@@ -1,4 +1,4 @@
-import '../core/domain_enums.dart';
+import '../constants/domain_enums.dart';
 
 /// Represents a regional disaster relief distribution hub or staging center.
 class DistributionHub {

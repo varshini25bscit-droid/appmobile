@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'core/app_constants.dart';
+import 'constants/app_constants.dart';
 import 'providers/supply_share_provider.dart';
 import 'routes/app_routes.dart';
 import 'screens/calculator_screen.dart';

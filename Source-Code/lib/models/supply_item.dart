@@ -1,4 +1,4 @@
-import '../core/domain_enums.dart';
+import '../constants/domain_enums.dart';
 
 /// Represents a tracked emergency relief supply item at a distribution hub.
 class SupplyItem {

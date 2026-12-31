@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../core/domain_enums.dart';
+import '../constants/domain_enums.dart';
 
 /// Presentation and formatting utilities for SupplyShare.
 abstract final class SupplyFormatters {

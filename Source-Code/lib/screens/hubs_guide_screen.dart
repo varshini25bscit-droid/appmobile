@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../data/disaster_seed_data.dart';
 import '../providers/supply_share_provider.dart';
 import '../utils/formatters.dart';
 import '../widgets/status_badge.dart';
@@ -82,25 +83,22 @@ class HubsGuideScreen extends StatelessWidget {
                 ),
           ),
           const SizedBox(height: 10),
-          const _ProtocolTile(
-            icon: Icons.water_drop_outlined,
-            title: '1. Prioritize Potable Water & Medical Triage',
-            subtitle: 'Allocate minimum 3L/person/day before non-essential cargo.',
-          ),
-          const _ProtocolTile(
-            icon: Icons.fact_check_outlined,
-            title: '2. Verify Hub Stock Before Dispatch',
-            subtitle: 'Deduct units immediately on dispatch to prevent double-booking.',
-          ),
-          const _ProtocolTile(
-            icon: Icons.wifi_off_outlined,
-            title: '3. Offline-First Field Logging',
-            subtitle: 'All updates persist locally on-device when cellular networks drop.',
-          ),
+          for (var i = 0; i < DisasterSeedData.protocols.length; i++)
+            _ProtocolTile(
+              icon: _protocolIcon(i),
+              title: DisasterSeedData.protocols[i].title,
+              subtitle: DisasterSeedData.protocols[i].subtitle,
+            ),
         ],
       ),
     );
   }
+
+  IconData _protocolIcon(int index) => switch (index) {
+        0 => Icons.water_drop_outlined,
+        1 => Icons.fact_check_outlined,
+        _ => Icons.wifi_off_outlined,
+      };
 }
 
 class _ProtocolTile extends StatelessWidget {

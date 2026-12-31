@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../core/domain_enums.dart';
+import '../constants/domain_enums.dart';
 import '../providers/supply_share_provider.dart';
 import '../widgets/relief_request_card.dart';
 

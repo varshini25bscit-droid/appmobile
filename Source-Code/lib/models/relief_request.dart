@@ -1,4 +1,4 @@
-import '../core/domain_enums.dart';
+import '../constants/domain_enums.dart';
 
 /// Represents an emergency supply request from a field team or shelter.
 class ReliefRequest {
