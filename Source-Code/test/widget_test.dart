@@ -337,4 +337,46 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Solar Power Banks Pro'), findsNothing);
   });
+
+  testWidgets('Community supply-sharing module creates and browses local listings', (tester) async {
+    final storage = LocalStorageService.inMemory();
+    final provider = SupplyShareProvider(SupplyRepository(storage));
+    final authProvider = AuthProvider(LocalAuthService(storage));
+    await authProvider.continueOfflineMode();
+
+    await tester.pumpWidget(
+      SupplyShareApp(
+        provider: provider,
+        authProvider: authProvider,
+        skipSplash: true,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Resources'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Community Share'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Community Share'), findsOneWidget);
+    expect(find.text('Sealed Bottled Water Cases (24pk)'), findsOneWidget);
+
+    await tester.tap(find.text('Share Resource'));
+    await tester.pumpAndSettle();
+
+    final dialogFields = find.descendant(
+      of: find.byType(AlertDialog),
+      matching: find.byType(TextFormField),
+    );
+    await tester.enterText(dialogFields.at(0), 'Emergency Tarps & Rope');
+    await tester.enterText(dialogFields.at(1), '15');
+    await tester.enterText(dialogFields.at(3), 'Heavy-duty waterproof tarps');
+
+    await tester.tap(find.text('Publish'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Emergency Tarps & Rope'), findsOneWidget);
+    expect(find.text('Heavy-duty waterproof tarps'), findsOneWidget);
+  });
 }

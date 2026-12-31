@@ -5,6 +5,7 @@ import '../constants/domain_enums.dart';
 import '../providers/auth_provider.dart';
 import '../providers/supply_share_provider.dart';
 import '../routes/app_routes.dart';
+import '../screens/community_share_screen.dart';
 import '../screens/hubs_guide_screen.dart';
 import '../screens/requests_screen.dart';
 import '../utils/formatters.dart';
@@ -294,10 +295,14 @@ class SupplyDashboardScreen extends StatelessWidget {
                   childAspectRatio: isWide ? 2.5 : 2.3,
                   children: [
                     _QuickActionTile(
-                      icon: Icons.add_box_rounded,
-                      label: 'Share Stock',
+                      icon: Icons.volunteer_activism_rounded,
+                      label: 'Community',
                       color: AppConstants.skyBlue,
-                      onTap: () => onNavigateTab(2),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const CommunityShareScreen(),
+                        ),
+                      ),
                     ),
                     _QuickActionTile(
                       icon: Icons.analytics_rounded,

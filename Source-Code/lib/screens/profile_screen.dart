@@ -4,6 +4,7 @@ import '../constants/app_constants.dart';
 import '../providers/auth_provider.dart';
 import '../providers/supply_share_provider.dart';
 import '../routes/app_routes.dart';
+import '../screens/community_share_screen.dart';
 import '../screens/hubs_guide_screen.dart';
 import '../screens/requests_screen.dart';
 import '../widgets/responsive_container.dart';
@@ -90,6 +91,30 @@ class ProfileScreen extends StatelessWidget {
                   Expanded(
                     child: Text(
                       'Field Requests (${supplyProvider.activeRequestsCount} active)',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                  ),
+                  const Icon(Icons.chevron_right_rounded),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppConstants.spaceSm),
+            SupplyCard(
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const CommunityShareScreen(),
+                ),
+              ),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.volunteer_activism_rounded,
+                    color: AppConstants.statusSuccess,
+                  ),
+                  const SizedBox(width: AppConstants.spaceMd),
+                  Expanded(
+                    child: Text(
+                      'Community Share (${supplyProvider.communityListings.length} listings)',
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                   ),

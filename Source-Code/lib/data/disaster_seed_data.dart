@@ -1,4 +1,5 @@
 import '../constants/domain_enums.dart';
+import '../models/community_listing.dart';
 import '../models/distribution_hub.dart';
 import '../models/relief_request.dart';
 import '../models/supply_item.dart';
@@ -183,4 +184,46 @@ abstract final class DisasterSeedData {
       subtitle: 'All updates persist locally on-device when cellular networks drop.',
     ),
   ];
+
+  static List<CommunityListing> communityListings() {
+    final now = DateTime.now();
+    return [
+      CommunityListing(
+        id: 'com-01',
+        resourceName: 'Sealed Bottled Water Cases (24pk)',
+        quantity: 18,
+        unit: 'cases',
+        description:
+            'Unopened 500ml water cases ready for pickup or shelter delivery.',
+        availability: ListingAvailability.available,
+        donorName: 'Oakwood Community Center',
+        location: 'Sector 2 • West Gate',
+        createdAt: now.subtract(const Duration(minutes: 25)),
+      ),
+      CommunityListing(
+        id: 'com-02',
+        resourceName: 'Portable Solar Power Stations',
+        quantity: 4,
+        unit: 'units',
+        description:
+            'Fully charged 300W solar generators for medical & phone charging.',
+        availability: ListingAvailability.limited,
+        donorName: 'M. Vance (Volunteer)',
+        location: 'Maple Street Staging',
+        createdAt: now.subtract(const Duration(hours: 1, minutes: 10)),
+      ),
+      CommunityListing(
+        id: 'com-03',
+        resourceName: 'Family Hygiene & Baby Care Packs',
+        quantity: 30,
+        unit: 'packs',
+        description:
+            'Includes soap, sanitizer, sanitary pads, diapers, and wet wipes.',
+        availability: ListingAvailability.available,
+        donorName: 'Civic Relief Guild',
+        location: 'Downtown Hall • Bay 3',
+        createdAt: now.subtract(const Duration(hours: 2)),
+      ),
+    ];
+  }
 }

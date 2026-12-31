@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../constants/domain_enums.dart';
+import '../models/community_listing.dart';
 import '../models/distribution_hub.dart';
 import '../models/relief_request.dart';
 import '../models/supply_item.dart';
@@ -37,6 +38,7 @@ class SupplyShareProvider extends ChangeNotifier {
     _supplies = _repository.loadSupplies();
     _requests = _repository.loadRequests();
     _hubs = _repository.loadHubs();
+    _communityListings = _repository.loadCommunityListings();
   }
 
   final SupplyRepository _repository;
@@ -44,6 +46,8 @@ class SupplyShareProvider extends ChangeNotifier {
   List<SupplyItem> _supplies = [];
   List<ReliefRequest> _requests = [];
   List<DistributionHub> _hubs = [];
+  List<CommunityListing> _communityListings = [];
+  ListingAvailability? _selectedAvailability;
   List<ChecklistItem> _checklist = [
     const ChecklistItem(
       id: 'chk-1',
@@ -84,6 +88,57 @@ class SupplyShareProvider extends ChangeNotifier {
   List<SupplyItem> get supplies => List.unmodifiable(_supplies);
   List<ReliefRequest> get requests => List.unmodifiable(_requests);
   List<DistributionHub> get hubs => List.unmodifiable(_hubs);
+  List<CommunityListing> get communityListings =>
+      List.unmodifiable(_communityListings);
+  ListingAvailability? get selectedAvailability => _selectedAvailability;
+
+  List<CommunityListing> get filteredCommunityListings {
+    if (_selectedAvailability == null) return communityListings;
+    return _communityListings
+        .where((l) => l.availability == _selectedAvailability)
+        .toList();
+  }
+
+  void setAvailabilityFilter(ListingAvailability? availability) {
+    _selectedAvailability = availability;
+    notifyListeners();
+  }
+
+  Future<void> addCommunityListing({
+    required String resourceName,
+    required int quantity,
+    required String unit,
+    required String description,
+    required ListingAvailability availability,
+    required String donorName,
+    required String location,
+  }) async {
+    final listing = CommunityListing(
+      id: 'com-${DateTime.now().millisecondsSinceEpoch}',
+      resourceName: resourceName.trim(),
+      quantity: quantity.clamp(1, 999999),
+      unit: unit.trim().isEmpty ? 'units' : unit.trim(),
+      description: description.trim(),
+      availability: availability,
+      donorName: donorName.trim().isEmpty ? 'Community Member' : donorName.trim(),
+      location: location.trim().isEmpty ? 'Local Pickup' : location.trim(),
+      createdAt: DateTime.now(),
+    );
+    _communityListings = [listing, ..._communityListings];
+    notifyListeners();
+    await _repository.saveCommunityListings(_communityListings);
+  }
+
+  Future<void> cycleListingAvailability(String id) async {
+    final index = _communityListings.indexWhere((l) => l.id == id);
+    if (index == -1) return;
+    final current = _communityListings[index];
+    _communityListings[index] = current.copyWith(
+      availability: current.availability.next,
+    );
+    notifyListeners();
+    await _repository.saveCommunityListings(_communityListings);
+  }
   List<ChecklistItem> get checklist => List.unmodifiable(_checklist);
 
   void toggleChecklistItem(String id) {

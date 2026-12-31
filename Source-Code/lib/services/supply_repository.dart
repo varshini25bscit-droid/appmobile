@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import '../constants/app_constants.dart';
 import '../data/disaster_seed_data.dart';
+import '../models/community_listing.dart';
 import '../models/distribution_hub.dart';
 import '../models/relief_request.dart';
 import '../models/supply_item.dart';
@@ -47,6 +48,22 @@ class SupplyRepository {
 
   Future<void> saveHubs(List<DistributionHub> hubs) async {
     await _saveList(AppConstants.storageHubsKey, hubs, (e) => e.toJson());
+  }
+
+  List<CommunityListing> loadCommunityListings() {
+    return _loadList(
+      AppConstants.storageCommunityListingsKey,
+      CommunityListing.fromJson,
+      DisasterSeedData.communityListings,
+    );
+  }
+
+  Future<void> saveCommunityListings(List<CommunityListing> listings) async {
+    await _saveList(
+      AppConstants.storageCommunityListingsKey,
+      listings,
+      (e) => e.toJson(),
+    );
   }
 
   List<T> _loadList<T>(

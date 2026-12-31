@@ -31,6 +31,7 @@ abstract final class AppConstants {
   static const String storageAuthUsersKey = 'supplyshare_auth_users_v1';
   static const String storageAuthSessionKey = 'supplyshare_auth_session_v1';
   static const String storageChecklistKey = 'supplyshare_checklist_v1';
+  static const String storageCommunityListingsKey = 'supplyshare_community_v1';
 
   // Spacing tokens
   static const double spaceXs = 4;

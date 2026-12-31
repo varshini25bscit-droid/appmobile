@@ -64,3 +64,24 @@ enum HubStatus {
         orElse: () => HubStatus.operational,
       );
 }
+
+enum ListingAvailability {
+  available('Available'),
+  limited('Limited'),
+  claimed('Claimed');
+
+  const ListingAvailability(this.label);
+  final String label;
+
+  ListingAvailability get next => switch (this) {
+        ListingAvailability.available => ListingAvailability.limited,
+        ListingAvailability.limited => ListingAvailability.claimed,
+        ListingAvailability.claimed => ListingAvailability.available,
+      };
+
+  static ListingAvailability fromName(String name) =>
+      ListingAvailability.values.firstWhere(
+        (e) => e.name == name,
+        orElse: () => ListingAvailability.available,
+      );
+}

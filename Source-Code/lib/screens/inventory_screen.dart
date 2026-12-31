@@ -4,6 +4,7 @@ import '../constants/app_constants.dart';
 import '../constants/domain_enums.dart';
 import '../models/supply_item.dart';
 import '../providers/supply_share_provider.dart';
+import '../screens/community_share_screen.dart';
 import '../widgets/responsive_container.dart';
 import '../widgets/status_badge.dart';
 import '../widgets/supply_card.dart';
@@ -22,6 +23,15 @@ class InventoryScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Relief Inventory'),
         actions: [
+          IconButton(
+            tooltip: 'Community Share',
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const CommunityShareScreen(),
+              ),
+            ),
+            icon: const Icon(Icons.volunteer_activism_outlined),
+          ),
           Padding(
             padding: const EdgeInsets.only(right: AppConstants.spaceSm),
             child: FilledButton.tonalIcon(
