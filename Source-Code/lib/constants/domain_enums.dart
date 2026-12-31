@@ -1,10 +1,11 @@
 /// Domain enumerations for disaster relief supply coordination.
 enum SupplyCategory {
-  water('Water & Hydration'),
+  water('Drinking Water'),
   food('Food & Rations'),
-  medical('Medical & First Aid'),
-  shelter('Shelter & Bedding'),
-  power('Power & Comms');
+  medical('First Aid'),
+  power('Power & Flashlights'),
+  hygiene('Hygiene Products'),
+  shelter('Essential Supplies');
 
   const SupplyCategory(this.label);
   final String label;

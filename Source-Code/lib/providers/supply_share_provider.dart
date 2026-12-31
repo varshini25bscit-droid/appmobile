@@ -222,6 +222,36 @@ class SupplyShareProvider extends ChangeNotifier {
     await _repository.saveSupplies(_supplies);
   }
 
+  Future<void> updateSupplyItem({
+    required String id,
+    required String name,
+    required SupplyCategory category,
+    required int quantity,
+    required String unit,
+    required int minThreshold,
+    required String hubName,
+  }) async {
+    final index = _supplies.indexWhere((item) => item.id == id);
+    if (index == -1) return;
+    _supplies[index] = _supplies[index].copyWith(
+      name: name.trim(),
+      category: category,
+      quantity: quantity.clamp(0, 999999),
+      unit: unit.trim().isEmpty ? 'units' : unit.trim(),
+      minThreshold: minThreshold.clamp(0, 999999),
+      hubName: hubName.trim().isEmpty ? 'Central Civic Hub' : hubName.trim(),
+      updatedAt: DateTime.now(),
+    );
+    notifyListeners();
+    await _repository.saveSupplies(_supplies);
+  }
+
+  Future<void> deleteSupplyItem(String id) async {
+    _supplies = _supplies.where((item) => item.id != id).toList();
+    notifyListeners();
+    await _repository.saveSupplies(_supplies);
+  }
+
   Future<void> advanceRequestStatus(String id) async {
     final index = _requests.indexWhere((req) => req.id == id);
     if (index == -1) return;

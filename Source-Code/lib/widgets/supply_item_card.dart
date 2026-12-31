@@ -6,16 +6,20 @@ import '../utils/formatters.dart';
 import 'status_badge.dart';
 import 'supply_card.dart';
 
-/// Displays an inventory supply item with stock progress and quick +/- controls.
+/// Displays an inventory supply item with stock progress, edit/delete actions, and +/- controls.
 class SupplyItemCard extends StatelessWidget {
   const SupplyItemCard({
     super.key,
     required this.item,
     required this.onAdjust,
+    this.onEdit,
+    this.onDelete,
   });
 
   final SupplyItem item;
   final ValueChanged<int> onAdjust;
+  final VoidCallback? onEdit;
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -66,6 +70,22 @@ class SupplyItemCard extends StatelessWidget {
                   label: item.isOutOfStock ? 'Out' : 'Low Stock',
                   color: stockColor,
                   icon: Icons.warning_amber_rounded,
+                ),
+              if (onEdit != null)
+                IconButton(
+                  tooltip: 'Edit supply',
+                  onPressed: onEdit,
+                  icon: const Icon(Icons.edit_outlined, size: 19),
+                ),
+              if (onDelete != null)
+                IconButton(
+                  tooltip: 'Delete supply',
+                  onPressed: onDelete,
+                  icon: Icon(
+                    Icons.delete_outline_rounded,
+                    size: 19,
+                    color: colors.error,
+                  ),
                 ),
             ],
           ),

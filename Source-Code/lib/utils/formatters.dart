@@ -16,8 +16,9 @@ abstract final class SupplyFormatters {
         SupplyCategory.water => Icons.water_drop_outlined,
         SupplyCategory.food => Icons.inventory_2_outlined,
         SupplyCategory.medical => Icons.medical_services_outlined,
+        SupplyCategory.power => Icons.flashlight_on_outlined,
+        SupplyCategory.hygiene => Icons.clean_hands_outlined,
         SupplyCategory.shelter => Icons.night_shelter_outlined,
-        SupplyCategory.power => Icons.battery_charging_full_outlined,
       };
 
   static Color urgencyColor(UrgencyLevel urgency, ColorScheme scheme) => switch (urgency) {

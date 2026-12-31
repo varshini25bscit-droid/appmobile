@@ -280,4 +280,61 @@ void main() {
     expect(find.text('Preparedness Checklist'), findsOneWidget);
     expect(find.text('Action: Upgrade Drinking Water'), findsOneWidget);
   });
+
+  testWidgets('Inventory screen supports add, edit, delete, and stock tracking', (tester) async {
+    final storage = LocalStorageService.inMemory();
+    final provider = SupplyShareProvider(SupplyRepository(storage));
+    final authProvider = AuthProvider(LocalAuthService(storage));
+    await authProvider.continueOfflineMode();
+
+    await tester.pumpWidget(
+      SupplyShareApp(
+        provider: provider,
+        authProvider: authProvider,
+        skipSplash: true,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Resources'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Relief Inventory'), findsOneWidget);
+    expect(find.text('Drinking Water (20L Jerrycans)'), findsOneWidget);
+
+    // Add a new supply item
+    await tester.tap(find.text('Add Supply'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.byType(TextField),
+      ).first,
+      'Solar Power Banks',
+    );
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.text('Solar Power Banks'), findsOneWidget);
+
+    // Edit the newly added supply item
+    await tester.tap(find.byTooltip('Edit supply').first);
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.byType(TextField),
+      ).first,
+      'Solar Power Banks Pro',
+    );
+    await tester.tap(find.text('Update'));
+    await tester.pumpAndSettle();
+    expect(find.text('Solar Power Banks Pro'), findsOneWidget);
+
+    // Delete the item
+    await tester.tap(find.byTooltip('Delete supply').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+    expect(find.text('Solar Power Banks Pro'), findsNothing);
+  });
 }
