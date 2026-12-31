@@ -14,12 +14,36 @@ void main() {
     expect(find.text('Guide'), findsOneWidget);
   });
 
-  testWidgets('SupplyShare shell renders disaster relief navigation and KPIs', (tester) async {
+  testWidgets('Splash screen animates and auto-navigates to login screen', (tester) async {
     final provider = SupplyShareProvider(
       SupplyRepository(LocalStorageService.inMemory()),
     );
 
     await tester.pumpWidget(SupplyShareApp(provider: provider));
+
+    expect(find.text('SupplyShare'), findsOneWidget);
+    expect(find.text('Disaster Preparedness & Resource Sharing'), findsOneWidget);
+
+    await tester.pump(const Duration(milliseconds: 2500));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Responder Sign In'), findsOneWidget);
+    expect(find.text('Enter Command Center'), findsOneWidget);
+
+    await tester.tap(find.text('Enter Command Center'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Total Relief Units'), findsOneWidget);
+  });
+
+  testWidgets('SupplyShare shell renders disaster relief navigation and KPIs', (tester) async {
+    final provider = SupplyShareProvider(
+      SupplyRepository(LocalStorageService.inMemory()),
+    );
+
+    await tester.pumpWidget(
+      SupplyShareApp(provider: provider, skipSplash: true),
+    );
 
     expect(find.text('SupplyShare'), findsOneWidget);
     expect(find.text('Overview'), findsOneWidget);

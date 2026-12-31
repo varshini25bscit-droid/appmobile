@@ -18,9 +18,14 @@ import 'theme/supply_share_theme.dart';
 
 /// Root application widget for SupplyShare disaster relief coordination.
 class SupplyShareApp extends StatefulWidget {
-  const SupplyShareApp({super.key, this.provider});
+  const SupplyShareApp({
+    super.key,
+    this.provider,
+    this.skipSplash = false,
+  });
 
   final SupplyShareProvider? provider;
+  final bool skipSplash;
 
   @override
   State<SupplyShareApp> createState() => _SupplyShareAppState();
@@ -30,7 +35,6 @@ class _SupplyShareAppState extends State<SupplyShareApp> {
   late final SupplyShareProvider _provider;
   late final bool _ownsProvider;
   final ThemeMode _themeMode = ThemeMode.system;
-  int _selectedIndex = 0;
 
   @override
   void initState() {
@@ -50,6 +54,36 @@ class _SupplyShareAppState extends State<SupplyShareApp> {
 
   @override
   Widget build(BuildContext context) {
+    return SupplyShareScope(
+      provider: _provider,
+      child: MaterialApp(
+        title: AppConstants.appName,
+        debugShowCheckedModeBanner: false,
+        theme: SupplyShareTheme.light,
+        darkTheme: SupplyShareTheme.dark,
+        themeMode: _themeMode,
+        initialRoute: widget.skipSplash ? AppRoutes.home : AppRoutes.splash,
+        onGenerateRoute: (settings) => AppRoutes.onGenerateRoute(
+          settings,
+          const _SupplyHomeShell(),
+        ),
+      ),
+    );
+  }
+}
+
+class _SupplyHomeShell extends StatefulWidget {
+  const _SupplyHomeShell();
+
+  @override
+  State<_SupplyHomeShell> createState() => _SupplyHomeShellState();
+}
+
+class _SupplyHomeShellState extends State<_SupplyHomeShell> {
+  int _selectedIndex = 0;
+
+  @override
+  Widget build(BuildContext context) {
     final destinations = <Widget>[
       SupplyDashboardScreen(
         onNavigateTab: (index) => setState(() => _selectedIndex = index),
@@ -59,7 +93,7 @@ class _SupplyShareAppState extends State<SupplyShareApp> {
       const HubsGuideScreen(),
     ];
 
-    final shell = Scaffold(
+    return Scaffold(
       body: IndexedStack(index: _selectedIndex, children: destinations),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
@@ -86,19 +120,6 @@ class _SupplyShareAppState extends State<SupplyShareApp> {
             label: 'Hubs',
           ),
         ],
-      ),
-    );
-
-    return SupplyShareScope(
-      provider: _provider,
-      child: MaterialApp(
-        title: AppConstants.appName,
-        debugShowCheckedModeBanner: false,
-        theme: SupplyShareTheme.light,
-        darkTheme: SupplyShareTheme.dark,
-        themeMode: _themeMode,
-        onGenerateRoute: (settings) => AppRoutes.onGenerateRoute(settings, shell),
-        home: shell,
       ),
     );
   }

@@ -1,7 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Named route definitions for SupplyShare navigation.
+import '../screens/login_screen.dart';
+import '../screens/splash_screen.dart';
+
+/// Named route definitions and smooth transitions for SupplyShare navigation.
 abstract final class AppRoutes {
+  static const String splash = '/splash';
+  static const String login = '/login';
   static const String home = '/';
   static const String dashboard = '/dashboard';
   static const String inventory = '/inventory';
@@ -9,9 +14,32 @@ abstract final class AppRoutes {
   static const String hubs = '/hubs';
 
   static Route<dynamic> onGenerateRoute(RouteSettings settings, Widget homeShell) {
-    return MaterialPageRoute<void>(
+    final Widget page = switch (settings.name) {
+      splash => const SplashScreen(),
+      login => const LoginScreen(),
+      _ => homeShell,
+    };
+
+    return PageRouteBuilder<void>(
       settings: settings,
-      builder: (_) => homeShell,
+      transitionDuration: const Duration(milliseconds: 420),
+      pageBuilder: (_, _, _) => page,
+      transitionsBuilder: (_, animation, _, child) {
+        final curved = CurvedAnimation(
+          parent: animation,
+          curve: Curves.easeOutCubic,
+        );
+        return FadeTransition(
+          opacity: curved,
+          child: SlideTransition(
+            position: Tween<Offset>(
+              begin: const Offset(0, 0.03),
+              end: Offset.zero,
+            ).animate(curved),
+            child: child,
+          ),
+        );
+      },
     );
   }
 }
